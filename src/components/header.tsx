@@ -30,6 +30,9 @@ export function Header() {
         </Link>
 
         <nav aria-label="Principal" className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.2em] sm:gap-6">
+          <Link href="/#marcas" className="hidden px-2 py-2 hover:text-gold lg:inline">
+            Marcas
+          </Link>
           <Link href="/#perfumes" className="hidden px-2 py-2 hover:text-gold md:inline">
             Perfumes
           </Link>

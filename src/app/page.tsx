@@ -1,5 +1,6 @@
 import { Award, Gem, MapPin, MessageCircle, Truck } from 'lucide-react';
-import { Catalog } from '@/components/catalog';
+import { Brands } from '@/components/brands';
+import { CatalogSection } from '@/components/catalog-section';
 import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { BRAND, whatsappLink } from '@/lib/brand';
@@ -65,8 +66,10 @@ export default function HomePage() {
         </ul>
       </section>
 
+      <Brands />
+
       <div className="pt-16 sm:pt-24">
-        <Catalog />
+        <CatalogSection />
       </div>
 
       <section id="sobre" aria-labelledby="sobre-title" className="mx-auto mt-24 max-w-6xl scroll-mt-24 px-4 sm:px-6">

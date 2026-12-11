@@ -17,3 +17,18 @@ export function whatsappLink(message?: string): string {
   const base = 'https://wa.me/' + BRAND.whatsappNumber;
   return message ? base + '?text=' + encodeURIComponent(message) : base;
 }
+
+/**
+ * Houses featured on the store's Instagram posts. `query` is the catalog search term (the API searches product names).
+ * Names are set as plain type: no third-party logos.
+ */
+export const BRANDS = [
+  { name: 'Dior', query: 'Dior', className: 'font-display text-4xl font-medium tracking-wide' },
+  { name: 'Creed', query: 'Creed', className: 'font-display text-2xl font-semibold uppercase tracking-[0.35em]' },
+  { name: 'Xerjoff', query: 'Xerjoff', className: 'font-sans text-lg font-light uppercase tracking-[0.45em]' },
+  { name: 'Paco Rabanne', query: 'Paco Rabanne', className: 'font-sans text-xl font-semibold lowercase tracking-tight' },
+  { name: 'Versace', query: 'Versace', className: 'font-display text-2xl font-medium uppercase tracking-[0.3em]' },
+  { name: 'Giorgio Armani', query: 'Armani', className: 'font-display text-lg font-medium uppercase tracking-[0.25em]' },
+] as const;
+
+export const BRAND_PARAM = 'marca';

@@ -16,9 +16,9 @@ interface Result {
   error: string | null;
 }
 
-export function Catalog() {
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
+export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [search, setSearch] = useState(initialQuery.trim());
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);

@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- **Brands section** on the landing page ("As grandes casas da perfumaria"): Dior, Creed, Xerjoff, Paco Rabanne, Versace and
+  Giorgio Armani, the houses featured on the store's Instagram, set as type (no third-party logos). Each card opens the
+  catalog filtered by that brand (`/?marca=<brand>#perfumes`); "Marcas" in the header menu.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
