@@ -119,6 +119,33 @@ export function toCheckoutInput(form: CheckoutForm, items: CartItem[]): Checkout
   return input;
 }
 
+/** Address fields a CEP lookup can fill. */
+export const POSTAL_CODE_FIELDS = ['street', 'neighborhood', 'city', 'state'] as const;
+export type PostalCodeField = (typeof POSTAL_CODE_FIELDS)[number];
+
+/**
+ * Fills the address from a CEP lookup, leaving alone what the buyer typed (`edited`). A field the lookup does not know
+ * (a city-wide CEP has no street) is cleared unless the buyer typed it, so nothing from a previous CEP is left behind.
+ * Returns the fields that changed.
+ */
+export function applyPostalCodeAddress(
+  form: CheckoutForm,
+  address: { street: string | null; neighborhood: string | null; city: string; state: string },
+  edited: ReadonlySet<CheckoutField>,
+): { form: CheckoutForm; filled: PostalCodeField[] } {
+  const next = { ...form };
+  const filled: PostalCodeField[] = [];
+  for (const field of POSTAL_CODE_FIELDS) {
+    if (edited.has(field)) continue;
+    let value = (field === 'state' ? address.state.toUpperCase() : address[field]) ?? '';
+    if (field === 'state' && !(UFS as readonly string[]).includes(value)) value = '';
+    if (next[field] === value) continue;
+    next[field] = value;
+    filled.push(field);
+  }
+  return { form: next, filled };
+}
+
 const API_FIELDS: Record<string, CheckoutField> = {
   'customer.name': 'name',
   'customer.email': 'email',

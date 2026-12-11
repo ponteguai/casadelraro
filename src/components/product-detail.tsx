@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, Truck } from 'lucide-react';
 import { errorMessage, formatBRL, getProduct, isAbortError, MAX_QUANTITY, type Product } from '@/lib/storefront';
 import { whatsappLink } from '@/lib/brand';
+import { brandPageSlug } from '@/lib/site-brands';
 import { AddToCartButton } from './add-to-cart-button';
 import { Ornament } from './ornament';
 import { ProductImage } from './product-image';
@@ -30,7 +31,7 @@ export function ProductDetail({ id, initial }: { id: string; initial: Product | 
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link href="/#perfumes" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft hover:text-gold-dark">
+      <Link href="/perfumes" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft hover:text-gold-dark">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar aos perfumes
       </Link>
 
@@ -40,7 +41,7 @@ export function ProductDetail({ id, initial }: { id: string; initial: Product | 
         <div role="alert" className="mx-auto mt-12 flex max-w-md flex-col items-center gap-4 rounded-2xl border border-sand bg-white/70 p-10 text-center">
           <p className="text-ink-soft">{state.message}</p>
           {state.notFound ? (
-            <Link href="/#perfumes" className="rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ivory">
+            <Link href="/perfumes" className="rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ivory">
               Ver outros perfumes
             </Link>
           ) : (
@@ -92,7 +93,13 @@ function Detail({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-col">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Perfume importado</p>
+        {product.brand ? (
+          <Link href={`/marcas/${brandPageSlug(product.brand)}`} className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold hover:text-gold-dark">
+            {product.brand}
+          </Link>
+        ) : (
+          <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Perfume importado</p>
+        )}
         <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">{product.name}</h1>
         <p className="mt-5 text-3xl font-semibold text-gold-dark">{formatBRL(product.priceCents)}</p>
         <Ornament className="mt-6 justify-start" />
@@ -151,6 +158,19 @@ function Detail({ product }: { product: Product }) {
               Fale com a gente no WhatsApp
             </a>
           </li>
+          {product.tags && product.tags.length > 0 && (
+            <li className="flex flex-wrap gap-2" aria-label="Categorias">
+              {product.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/perfumes?tag=${encodeURIComponent(tag)}`}
+                  className="rounded-full border border-sand px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink-soft hover:border-gold hover:text-gold-dark"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </li>
+          )}
           <li className="text-xs uppercase tracking-[0.2em] text-ink-soft/70">SKU {product.sku}</li>
         </ul>
       </div>

@@ -25,9 +25,24 @@ export interface Product {
   sku: string;
   name: string;
   description: string | null;
+  /** Missing on API versions before brand/tag support. */
+  brand?: string | null;
+  /** Missing on API versions before brand/tag support. */
+  tags?: string[];
   imageUrls: string[];
   priceCents: number;
   currency: 'BRL';
+}
+
+export interface FacetCount {
+  name: string;
+  productCount: number;
+}
+
+/** Brands and tags of the store's published products, most used first. */
+export interface Facets {
+  brands: FacetCount[];
+  tags: FacetCount[];
 }
 
 export interface CartItem {
@@ -198,7 +213,12 @@ export function getStore(init: ReadInit = {}): Promise<StoreProfile> {
 }
 
 export interface ListOptions {
+  /** Matches name or brand. */
   q?: string;
+  /** Whole brand name, case-insensitive. */
+  brand?: string;
+  /** Every tag must match. */
+  tags?: string[];
   limit?: number;
   offset?: number;
 }
@@ -206,6 +226,8 @@ export interface ListOptions {
 function productsUrl(options: ListOptions): string {
   const params = new URLSearchParams();
   if (options.q) params.set('q', options.q);
+  if (options.brand) params.set('brand', options.brand);
+  for (const tag of options.tags ?? []) params.append('tag', tag);
   if (options.limit !== undefined) params.set('limit', String(options.limit));
   if (options.offset !== undefined) params.set('offset', String(options.offset));
   const query = params.toString();
@@ -218,6 +240,15 @@ export interface ProductPage {
   total: number | null;
 }
 
+/**
+ * True when the API knows about brands and tags. Older versions ignore `brand`/`tag` and would return every product,
+ * so callers fall back to a name search when this is false.
+ */
+export function supportsBrandFilters(page: ProductPage): boolean {
+  const first = page.items[0];
+  return first === undefined || 'brand' in first;
+}
+
 export async function listProductsPage(options: ListOptions = {}, init: ReadInit = {}): Promise<ProductPage> {
   const { data, response } = await send(productsUrl(options), init);
   const header = response.headers.get('X-Total-Count');
@@ -225,6 +256,17 @@ export async function listProductsPage(options: ListOptions = {}, init: ReadInit
     items: Array.isArray(data) ? (data as Product[]) : [],
     total: header !== null && /^[0-9]{1,15}$/.test(header) ? Number(header) : null,
   };
+}
+
+/** Brands and tags in use; null when the API does not offer them yet (404). */
+export async function getFacets(init: ReadInit = {}): Promise<Facets | null> {
+  try {
+    const data = await request<Facets>(storePath + '/facets', init);
+    return { brands: Array.isArray(data?.brands) ? data.brands : [], tags: Array.isArray(data?.tags) ? data.tags : [] };
+  } catch (error) {
+    if (error instanceof StorefrontError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export function getProduct(productId: string, init: ReadInit = {}): Promise<Product> {
@@ -257,6 +299,28 @@ export function createPaymentLink(token: string): Promise<{ checkoutUrl: string 
     method: 'POST',
     body: {},
   });
+}
+
+/** What a CEP tells about an address (the buyer still types the number). */
+export interface PostalCodeAddress {
+  postalCode: string;
+  street: string | null;
+  neighborhood: string | null;
+  city: string;
+  state: string;
+}
+
+/**
+ * Address of a CEP to prefill the form; null when the CEP does not exist (or the API predates the lookup).
+ * Throws StorefrontError when the lookup is unavailable: the form simply stays manual.
+ */
+export async function lookupPostalCode(postalCode: string, signal?: AbortSignal): Promise<PostalCodeAddress | null> {
+  try {
+    return await request<PostalCodeAddress>('/v1/public/postal-codes/' + encodeURIComponent(postalCode.replace(/\D/g, '')), { signal });
+  } catch (error) {
+    if (error instanceof StorefrontError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });

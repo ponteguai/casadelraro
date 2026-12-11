@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FORM, fieldFromApiMessage, normalizePhone, toCheckoutInput, validateCheckout } from './checkout-form';
+import { applyPostalCodeAddress, EMPTY_FORM, fieldFromApiMessage, normalizePhone, toCheckoutInput, validateCheckout } from './checkout-form';
 import { addToCart, isSafeRedirect, MAX_QUANTITY, parseCart } from './storefront';
 
 const shippingForm = {
@@ -56,6 +56,28 @@ describe('checkout form', () => {
     expect(fieldFromApiMessage('shippingAddress.postalCode must be a valid CEP')).toBe('postalCode');
     expect(fieldFromApiMessage('customer.email is invalid')).toBe('email');
     expect(fieldFromApiMessage('product not available')).toBeNull();
+  });
+});
+
+describe('applyPostalCodeAddress', () => {
+  const address = { street: 'Avenida Brasil', neighborhood: 'Centro', city: 'Foz do Iguaçu', state: 'pr' };
+
+  it('fills street, neighborhood, city and state', () => {
+    const { form, filled } = applyPostalCodeAddress(EMPTY_FORM, address, new Set());
+    expect([form.street, form.neighborhood, form.city, form.state]).toEqual(['Avenida Brasil', 'Centro', 'Foz do Iguaçu', 'PR']);
+    expect(filled).toEqual(['street', 'neighborhood', 'city', 'state']);
+  });
+
+  it('never overwrites what the buyer typed, and clears what a previous CEP filled but this one does not know', () => {
+    const typed = { ...EMPTY_FORM, street: 'Rua que eu digitei', neighborhood: 'Do CEP anterior' };
+    const { form, filled } = applyPostalCodeAddress(typed, { ...address, neighborhood: null }, new Set(['street'] as const));
+    expect(form.street).toBe('Rua que eu digitei');
+    expect(form.neighborhood).toBe('');
+    expect(filled).toEqual(['neighborhood', 'city', 'state']);
+  });
+
+  it('ignores a state that is not a UF', () => {
+    expect(applyPostalCodeAddress(EMPTY_FORM, { ...address, state: 'XX' }, new Set()).form.state).toBe('');
   });
 });
 

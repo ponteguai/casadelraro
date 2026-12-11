@@ -30,10 +30,13 @@ export function Header() {
         </Link>
 
         <nav aria-label="Principal" className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.2em] sm:gap-6">
-          <Link href="/#perfumes" className="hidden px-2 py-2 hover:text-gold md:inline">
+          <Link href="/marcas" className="hidden px-2 py-2 hover:text-gold md:inline">
+            Marcas
+          </Link>
+          <Link href="/perfumes" className="hidden px-2 py-2 hover:text-gold md:inline">
             Perfumes
           </Link>
-          <Link href="/#sobre" className="hidden px-2 py-2 hover:text-gold md:inline">
+          <Link href="/#sobre" className="hidden px-2 py-2 hover:text-gold lg:inline">
             A Casa
           </Link>
           <Link href="/#contato" className="hidden px-2 py-2 hover:text-gold md:inline">
@@ -56,6 +59,25 @@ export function Header() {
           </Link>
         </nav>
       </div>
+      <nav aria-label="Seções" className="border-t border-sand/70 md:hidden">
+        <ul className="flex h-11 items-center justify-center gap-8 text-[11px] font-semibold uppercase tracking-[0.25em]">
+          <li>
+            <Link href="/marcas" className="py-3 hover:text-gold">
+              Marcas
+            </Link>
+          </li>
+          <li>
+            <Link href="/perfumes" className="py-3 hover:text-gold">
+              Perfumes
+            </Link>
+          </li>
+          <li>
+            <Link href="/pedido" className="py-3 hover:text-gold">
+              Pedido
+            </Link>
+          </li>
+        </ul>
+      </nav>
     </header>
   );
 }

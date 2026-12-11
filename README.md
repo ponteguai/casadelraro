@@ -10,7 +10,10 @@ Domínio previsto: **casadelraro.com.br**.
 
 | Rota | Página |
 |---|---|
-| `/` | Hero, diferenciais, catálogo com busca e paginação, "A Casa", contatos |
+| `/` | Hero, diferenciais, carrossel de marcas, busca (leva a `/perfumes?q=`), "A Casa", contatos |
+| `/perfumes` | Catálogo completo com busca (`?q=`, mantida na URL) e paginação de 24 em 24 |
+| `/marcas` | Todas as marcas |
+| `/marcas/[marca]` | Perfumes de uma marca (estática, com título e descrição próprios para SEO) |
 | `/produto/[id]` | Detalhe do perfume (SEO + JSON-LD gerados no servidor, com cache de 30 s) |
 | `/carrinho` | Carrinho com preço calculado pelo servidor (`quote`) e checkout (entrega ou retirada) |
 | `/pedido` | Abre o último pedido feito neste dispositivo |
@@ -44,7 +47,14 @@ pnpm dev            # http://localhost:3000
 | `NEXT_PUBLIC_STORE_SLUG` | `casadelraro` (slug da loja na Ponteguai) |
 | `NEXT_PUBLIC_SITE_URL` | `https://casadelraro.com.br` |
 
-`pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build` validam o projeto.
+`pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build` validam o projeto (o CI do GitHub roda os mesmos comandos).
+
+## Branches e releases
+
+Trabalhe em `dev`; `main` recebe as versões. Para cada mudança visível, adicione uma entrada em
+[CHANGELOG.md](CHANGELOG.md) e aumente `version` no `package.json` para o mesmo número
+(`node scripts/check-release.mjs` confere). Um push em `dev` que mexe no changelog abre ou atualiza o PR `dev → main`; o
+merge cria a tag `vX.Y.Z` e a release no GitHub.
 
 ## Publicar (casadelraro.com.br)
 
@@ -56,4 +66,18 @@ pnpm dev            # http://localhost:3000
    com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
    no código resolve. `localhost` já é liberado para desenvolvimento.
 
-Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts).
+Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
+(facetas, atualizadas a cada 5 minutos): `BRANDS` é só a lista curada, que define a ordem e o estilo tipográfico das
+marcas conhecidas. Uma marca nova cadastrada no painel aparece sozinha no carrossel, em `/marcas` e ganha a página
+`/marcas/<slug>`; uma marca curada sem produtos fica oculta.
+
+### Marcas e tags (painel da Ponteguai)
+
+Cadastre a **marca** e as **tags** (por exemplo `masculino`, `feminino`, `amadeirado`, `arabe`) de cada produto no
+painel. O site usa:
+
+- a marca para o carrossel, `/marcas`, as páginas `/marcas/<marca>` (o nome é casado ignorando acentos e maiúsculas, e
+  "Paco Rabanne" atende a página "Rabanne") e o seletor de marca em `/perfumes`;
+- as tags como filtros em `/perfumes` (as 12 mais usadas) e na página de cada produto.
+
+Em uma API sem esse suporte, o site volta à lista curada e as páginas de marca buscam pelo nome do produto.

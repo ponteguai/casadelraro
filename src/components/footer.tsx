@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { MapPin, MessageCircle, Truck } from 'lucide-react';
 import { BRAND, whatsappLink } from '@/lib/brand';
 import { InstagramIcon as Instagram } from './icons';
@@ -34,26 +33,26 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
+              <address className="not-italic">
                 {BRAND.address}
                 <br />
+                {BRAND.city} – {BRAND.region}
+                <br />
                 {BRAND.country}
-              </span>
+              </address>
             </li>
             <li className="flex items-center gap-2">
               <Truck className="h-4 w-4" aria-hidden="true" /> Enviamos para todo o Brasil
-            </li>
-            <li>
-              <Link href="/pedido" className="underline decoration-gold/50 underline-offset-4 hover:text-gold-light">
-                Acompanhar meu pedido
-              </Link>
             </li>
           </ul>
         </div>
       </div>
       <Ornament className="pb-6" />
       <p className="pb-8 text-center text-[11px] uppercase tracking-[0.25em] text-sand/50">
-        © {new Date().getFullYear()} {BRAND.name} · casadelraro.com.br
+        © {new Date().getFullYear()} {BRAND.name} · Loja com tecnologia{' '}
+        <a href="https://ponteguai.com.br" target="_blank" rel="noopener" className="font-semibold text-sand/70 hover:text-gold-light">
+          Ponteguai
+        </a>
       </p>
     </footer>
   );

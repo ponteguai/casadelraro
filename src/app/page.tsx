@@ -1,17 +1,22 @@
-import { Award, Gem, MapPin, MessageCircle, Truck } from 'lucide-react';
-import { Catalog } from '@/components/catalog';
+import Link from 'next/link';
+import { ArrowRight, Award, Gem, MessageCircle, Search, Truck } from 'lucide-react';
+import { BrandsCarousel } from '@/components/brands-list';
 import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { BRAND, whatsappLink } from '@/lib/brand';
+import { loadSiteBrands } from '@/lib/site-brands';
 
 const HIGHLIGHTS = [
   { icon: Award, title: `+${BRAND.yearsOfTradition} anos`, text: 'de tradição no Paraguai' },
   { icon: Gem, title: 'Importados', text: 'perfumes originais das grandes casas' },
   { icon: Truck, title: 'Todo o Brasil', text: 'enviamos para todos os estados' },
-  { icon: MapPin, title: 'Loja física', text: BRAND.address },
 ];
 
-export default function HomePage() {
+// The brands carousel follows the catalog (API facets) within five minutes
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const brands = await loadSiteBrands();
   return (
     <>
       <section className="bg-marble relative overflow-hidden border-b border-sand/70">
@@ -26,12 +31,12 @@ export default function HomePage() {
               qualquer lugar do Brasil.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row md:justify-start sm:justify-center">
-              <a
-                href="#perfumes"
+              <Link
+                href="/perfumes"
                 className="bg-gold-gradient inline-flex h-13 items-center rounded-full px-9 text-xs font-semibold uppercase tracking-[0.25em] text-white shadow-[0_12px_30px_-12px_rgba(125,93,34,0.8)] transition hover:brightness-110"
               >
                 Ver perfumes
-              </a>
+              </Link>
               <a
                 href={whatsappLink('Olá! Vim pelo site da Casa del Raro e quero saber sobre compras no atacado.')}
                 target="_blank"
@@ -54,7 +59,7 @@ export default function HomePage() {
       </section>
 
       <section aria-label="Diferenciais" className="border-b border-sand/70 bg-ivory">
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-sand/60 md:grid-cols-4">
+        <ul className="mx-auto grid max-w-6xl grid-cols-1 gap-px bg-sand/60 sm:grid-cols-3">
           {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex flex-col items-center gap-2 bg-ivory px-4 py-7 text-center">
               <Icon className="h-5 w-5 text-gold" aria-hidden="true" />
@@ -65,9 +70,48 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <div className="pt-16 sm:pt-24">
-        <Catalog />
-      </div>
+      <BrandsCarousel brands={brands} />
+
+      <section aria-labelledby="busca-title" className="mx-auto mt-16 max-w-6xl px-4 sm:mt-24 sm:px-6">
+        <div className="rounded-3xl bg-ink px-6 py-14 text-center text-ivory sm:px-16">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold-light">Coleção</p>
+          <h2 id="busca-title" className="mt-3 font-display text-4xl sm:text-5xl">
+            Encontre o seu perfume
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-sand/80">
+            Uma seleção com mais de cem fragrâncias importadas. Busque pelo nome ou pela marca.
+          </p>
+          <form action="/perfumes" method="get" role="search" className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <label htmlFor="busca-home" className="sr-only">
+              Buscar perfume
+            </label>
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-light" aria-hidden="true" />
+              <input
+                id="busca-home"
+                name="q"
+                type="search"
+                maxLength={100}
+                autoComplete="off"
+                placeholder="Ex.: Sauvage, Baccarat, Lattafa"
+                className="h-13 w-full rounded-full border border-gold/40 bg-white/5 pl-12 pr-5 text-sm text-ivory outline-none transition placeholder:text-sand/50 focus:border-gold-light"
+              />
+            </div>
+            <button
+              type="submit"
+              className="bg-gold-gradient h-13 rounded-full px-8 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:brightness-110"
+            >
+              Buscar
+            </button>
+          </form>
+          <Link
+            href="/perfumes"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold-light underline-offset-8 hover:underline"
+          >
+            Ver todos os perfumes <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
 
       <section id="sobre" aria-labelledby="sobre-title" className="mx-auto mt-24 max-w-6xl scroll-mt-24 px-4 sm:px-6">
         <div className="bg-marble overflow-hidden rounded-3xl border border-sand px-6 py-14 text-center sm:px-16">
