@@ -49,11 +49,8 @@ export function Footer() {
       </div>
       <Ornament className="pb-6" />
       <p className="pb-8 text-center text-[11px] uppercase tracking-[0.25em] text-sand/50">
-        © {new Date().getFullYear()} {BRAND.name} · casadelraro.com.br
-      </p>
-      <p className="-mt-5 pb-8 text-center text-[11px] tracking-[0.1em] text-sand/40">
-        Loja com tecnologia{' '}
-        <a href="https://ponteguai.com.br" target="_blank" rel="noopener" className="font-semibold text-sand/60 hover:text-gold-light">
+        © {new Date().getFullYear()} {BRAND.name} · Loja com tecnologia{' '}
+        <a href="https://ponteguai.com.br" target="_blank" rel="noopener" className="font-semibold text-sand/70 hover:text-gold-light">
           Ponteguai
         </a>
       </p>
