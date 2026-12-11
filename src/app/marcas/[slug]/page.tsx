@@ -3,28 +3,36 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Catalog } from '@/components/catalog';
-import { BRANDS, brandSlug, findBrand } from '@/lib/brand';
+import { BRANDS, brandSlug } from '@/lib/brand';
+import { loadSiteBrands, resolveBrandPage } from '@/lib/site-brands';
 
 type Params = Promise<{ slug: string }>;
 
-export const dynamicParams = false;
+// Curated brands are prerendered; brands added later in the catalog get their page on first visit
+export const revalidate = 300;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return BRANDS.map((brand) => ({ slug: brandSlug(brand.name) }));
 }
 
+async function brandFor(params: Params) {
+  const { slug } = await params;
+  return resolveBrandPage(await loadSiteBrands(), slug);
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const brand = findBrand((await params).slug);
+  const brand = await brandFor(params);
   if (!brand) return {};
   return {
     title: `Perfumes ${brand.name}`,
     description: `Perfumes ${brand.name} importados, no atacado e no varejo, com envio para todo o Brasil.`,
-    alternates: { canonical: '/marcas/' + brandSlug(brand.name) },
+    alternates: { canonical: '/marcas/' + brand.slug },
   };
 }
 
 export default async function BrandPage({ params }: { params: Params }) {
-  const brand = findBrand((await params).slug);
+  const brand = await brandFor(params);
   if (!brand) notFound();
 
   return (
@@ -36,7 +44,7 @@ export default async function BrandPage({ params }: { params: Params }) {
       </div>
       <div className="mt-6">
         <Catalog
-          brand={{ name: brand.name, fallbackQuery: brand.query }}
+          brand={{ name: brand.apiName ?? brand.name, fallbackQuery: brand.query, exact: brand.apiName !== null }}
           eyebrow="Marca"
           title={brand.name}
           headingLevel="h1"
@@ -52,3 +60,4 @@ export default async function BrandPage({ params }: { params: Params }) {
     </div>
   );
 }
+

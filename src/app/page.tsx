@@ -4,6 +4,7 @@ import { BrandsCarousel } from '@/components/brands-list';
 import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { BRAND, whatsappLink } from '@/lib/brand';
+import { loadSiteBrands } from '@/lib/site-brands';
 
 const HIGHLIGHTS = [
   { icon: Award, title: `+${BRAND.yearsOfTradition} anos`, text: 'de tradição no Paraguai' },
@@ -12,7 +13,11 @@ const HIGHLIGHTS = [
   { icon: MapPin, title: 'Loja física', text: BRAND.address },
 ];
 
-export default function HomePage() {
+// The brands carousel follows the catalog (API facets) within five minutes
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const brands = await loadSiteBrands();
   return (
     <>
       <section className="bg-marble relative overflow-hidden border-b border-sand/70">
@@ -66,7 +71,7 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <BrandsCarousel />
+      <BrandsCarousel brands={brands} />
 
       <section aria-labelledby="busca-title" className="mx-auto mt-16 max-w-6xl px-4 sm:mt-24 sm:px-6">
         <div className="rounded-3xl bg-ink px-6 py-14 text-center text-ivory sm:px-16">

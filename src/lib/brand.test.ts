@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BRANDS, brandPageHref, brandSlug, findBrand, matchFacetBrand } from './brand';
+import { BRANDS, brandSlug, findBrand, matchFacetBrand } from './brand';
 
 describe('brand pages', () => {
   it('builds readable slugs without accents or apostrophes', () => {
@@ -31,14 +31,5 @@ describe('matchFacetBrand', () => {
 
   it('returns null when the catalog has no such brand', () => {
     expect(matchFacetBrand(facets, { name: 'Prada', query: 'Prada' })).toBeNull();
-  });
-});
-
-describe('brandPageHref', () => {
-  it('links catalog brands to the curated page, or to the filtered catalog', () => {
-    expect(brandPageHref('DIOR')).toBe('/marcas/dior');
-    expect(brandPageHref('Paco Rabanne')).toBe('/marcas/rabanne');
-    expect(brandPageHref('Lancome')).toBe('/marcas/lancome');
-    expect(brandPageHref('Armaf')).toBe('/perfumes?marca=Armaf');
   });
 });

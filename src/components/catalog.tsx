@@ -33,25 +33,31 @@ export interface CatalogProps {
   initialQuery?: string;
   /** Tag selected when the list starts (from `?tag=`). */
   initialTag?: string;
-  /** Only this brand: the API's brand filter, or a name search on API versions without brands. */
-  brand?: { name: string; fallbackQuery: string };
+  /** Brand selected in the brand filter when the list starts (from `?marca=`, the catalog's spelling). */
+  initialBrand?: string;
+  /**
+   * Only this brand: the API's brand filter, or a name search on API versions without brands. `exact` means `name` is
+   * already the catalog's spelling (from the facets), so it is used as is.
+   */
+  brand?: { name: string; fallbackQuery: string; exact?: boolean };
   eyebrow?: string;
   title?: string;
   /** The page's main heading (h1) or a section heading (h2). */
   headingLevel?: 'h1' | 'h2';
   /** Brand pages show a fixed list: no search box, no "for <term>" in the count. */
   hideSearch?: boolean;
-  /** Filter chips built from the store's tags (shown only when the API offers them). */
+  /** Filter chips built from the store's tags and a brand selector (shown only when the API offers them). */
   showTagFilters?: boolean;
   /** Text when nothing matches and there is no search term to quote. */
   emptyMessage?: string;
-  /** Keep the search and tag in the page URL (`?q=`, `?tag=`) so the list can be shared and survives a reload. */
+  /** Keep the search, tag and brand in the page URL (`?q=`, `?tag=`, `?marca=`) so the list can be shared and survives a reload. */
   syncQueryParam?: boolean;
 }
 
 export function Catalog({
   initialQuery = '',
   initialTag = '',
+  initialBrand = '',
   brand,
   eyebrow = 'Coleção',
   title = 'Nossos perfumes',
@@ -64,14 +70,18 @@ export function Catalog({
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
   const [tag, setTag] = useState(initialTag.trim().toLowerCase());
+  const [selectedBrand, setSelectedBrand] = useState(initialBrand.trim());
   const [tagChips, setTagChips] = useState<FacetCount[]>([]);
+  const [brandOptions, setBrandOptions] = useState<FacetCount[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const moreController = useRef<AbortController | null>(null);
   // How the brand filter is applied: resolved once from the facets (the owner's spelling), then reused for "load more"
-  const brandMode = useRef<{ kind: 'unresolved' } | { kind: 'api'; name: string } | { kind: 'none' } | { kind: 'name' }>({ kind: 'unresolved' });
+  const brandMode = useRef<{ kind: 'unresolved' } | { kind: 'api'; name: string } | { kind: 'none' } | { kind: 'name' }>(
+    brand?.exact ? { kind: 'api', name: brand.name } : { kind: 'unresolved' },
+  );
   const brandName = brand?.name;
   const brandFallback = brand?.fallbackQuery;
 
@@ -83,28 +93,41 @@ export function Catalog({
   useEffect(() => {
     if (!syncQueryParam) return;
     const url = new URL(window.location.href);
-    if ((url.searchParams.get('q') ?? '') === search && (url.searchParams.get('tag') ?? '') === tag) return;
-    if (search) url.searchParams.set('q', search);
-    else url.searchParams.delete('q');
-    if (tag) url.searchParams.set('tag', tag);
-    else url.searchParams.delete('tag');
+    const wanted: [string, string][] = [['q', search], ['tag', tag], ['marca', selectedBrand]];
+    if (wanted.every(([name, value]) => (url.searchParams.get(name) ?? '') === value)) return;
+    for (const [name, value] of wanted) {
+      if (value) url.searchParams.set(name, value);
+      else url.searchParams.delete(name);
+    }
     window.history.replaceState(window.history.state, '', url);
-  }, [search, tag, syncQueryParam]);
+  }, [search, tag, selectedBrand, syncQueryParam]);
 
   useEffect(() => {
     if (!showTagFilters) return;
     const controller = new AbortController();
     getFacets({ signal: controller.signal })
-      .then((facets) => setTagChips(facets?.tags.slice(0, MAX_TAG_CHIPS) ?? []))
-      .catch(() => setTagChips([]));
+      .then((facets) => {
+        setTagChips(facets?.tags.slice(0, MAX_TAG_CHIPS) ?? []);
+        setBrandOptions([...(facets?.brands ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
+      })
+      .catch(() => {
+        setTagChips([]);
+        setBrandOptions([]);
+      });
     return () => controller.abort();
   }, [showTagFilters]);
 
   const fetchPage = useCallback(
     async (offset: number, signal: AbortSignal): Promise<ProductPage> => {
-      const base: ListOptions = { q: search || undefined, tags: tag ? [tag] : undefined, limit: PAGE_SIZE, offset };
+      const base: ListOptions = {
+        q: search || undefined,
+        tags: tag ? [tag] : undefined,
+        brand: selectedBrand || undefined,
+        limit: PAGE_SIZE,
+        offset,
+      };
       if (!brandName || !brandFallback) return listProductsPage(base, { signal });
-      const byName = () => listProductsPage({ ...base, q: brandFallback, tags: undefined }, { signal });
+      const byName = () => listProductsPage({ ...base, q: brandFallback, tags: undefined, brand: undefined }, { signal });
 
       if (brandMode.current.kind === 'unresolved') {
         const facets = await getFacets({ signal }).catch((error: unknown) => {
@@ -126,10 +149,10 @@ export function Catalog({
       brandMode.current = { kind: 'name' };
       return byName();
     },
-    [search, tag, brandName, brandFallback],
+    [search, tag, selectedBrand, brandName, brandFallback],
   );
 
-  const key = `${search}\u0000${tag}\u0000${attempt}`;
+  const key = `${search}\u0000${tag}\u0000${selectedBrand}\u0000${attempt}`;
   const loading = result?.key !== key;
 
   useEffect(() => {
@@ -189,23 +212,46 @@ export function Catalog({
       </div>
 
       {!hideSearch && (
-        <div className="mx-auto mt-8 max-w-xl">
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
           <label htmlFor="busca" className="sr-only">
             Buscar perfume
           </label>
-          <div className="relative">
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-dark" aria-hidden="true" />
             <input
               id="busca"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar por nome ou marca (ex.: Dior, Creed, Xerjoff)"
+              placeholder="Buscar por nome ou marca (ex.: Sauvage, Creed)"
               maxLength={100}
               autoComplete="off"
               className="h-13 w-full rounded-full border border-sand bg-white/80 pl-12 pr-5 text-sm shadow-inner outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
             />
           </div>
+          {(brandOptions.length > 0 || selectedBrand) && (
+            <>
+              <label htmlFor="marca" className="sr-only">
+                Filtrar por marca
+              </label>
+              <select
+                id="marca"
+                value={selectedBrand}
+                onChange={(event) => setSelectedBrand(event.target.value)}
+                className="h-13 rounded-full border border-sand bg-white/80 px-5 text-sm outline-none transition focus:border-gold sm:w-56"
+              >
+                <option value="">Todas as marcas</option>
+                {selectedBrand && !brandOptions.some((option) => option.name === selectedBrand) && (
+                  <option value={selectedBrand}>{selectedBrand}</option>
+                )}
+                {brandOptions.map((option) => (
+                  <option key={option.name} value={option.name}>
+                    {option.name} ({option.productCount})
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
         </div>
       )}
 
@@ -230,7 +276,7 @@ export function Catalog({
 
       <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-ink-soft" aria-live="polite">
         {!loading && !result?.error && total !== null
-          ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${quoted}${tag ? ` · ${tag}` : ''}`
+          ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${quoted}${selectedBrand ? ` · ${selectedBrand}` : ''}${tag ? ` · ${tag}` : ''}`
           : ' '}
       </p>
 
@@ -256,7 +302,9 @@ export function Catalog({
 
       {!loading && !result?.error && items.length === 0 && (
         <p className="mx-auto mt-4 max-w-md rounded-2xl border border-sand bg-white/70 p-8 text-center text-sm text-ink-soft">
-          {quoted || tag ? `Nenhum perfume encontrado${quoted}${tag ? ` em “${tag}”` : ''}.` : emptyMessage}
+          {quoted || tag || selectedBrand
+            ? `Nenhum perfume encontrado${quoted}${selectedBrand ? ` de ${selectedBrand}` : ''}${tag ? ` em “${tag}”` : ''}.`
+            : emptyMessage}
         </p>
       )}
 

@@ -59,10 +59,6 @@ export function brandSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function brandHref(brand: Brand): string {
-  return '/marcas/' + brandSlug(brand.name);
-}
-
 export function findBrand(slug: string): Brand | undefined {
   return BRANDS.find((brand) => brandSlug(brand.name) === slug);
 }
@@ -88,19 +84,4 @@ export function matchFacetBrand(facetBrands: readonly { name: string }[], brand:
   const exact = facetBrands.find((facet) => normalizeBrandName(facet.name) === name);
   if (exact) return exact.name;
   return facetBrands.find((facet) => normalizeBrandName(facet.name).includes(query))?.name ?? null;
-}
-
-/** The curated brand that a catalog brand belongs to (same name, or containing its search term). */
-export function curatedBrandFor(catalogBrand: string): Brand | undefined {
-  const normalized = normalizeBrandName(catalogBrand);
-  return (
-    BRANDS.find((brand) => normalizeBrandName(brand.name) === normalized) ??
-    BRANDS.find((brand) => normalized.includes(normalizeBrandName(brand.query)))
-  );
-}
-
-/** Its page on this site: the curated brand page, or the catalog filtered by that brand. */
-export function brandPageHref(catalogBrand: string): string {
-  const curated = curatedBrandFor(catalogBrand);
-  return curated ? brandHref(curated) : '/perfumes?marca=' + encodeURIComponent(catalogBrand);
 }

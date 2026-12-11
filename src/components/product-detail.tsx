@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, Truck } from 'lucide-react';
 import { errorMessage, formatBRL, getProduct, isAbortError, MAX_QUANTITY, type Product } from '@/lib/storefront';
-import { brandPageHref, whatsappLink } from '@/lib/brand';
+import { whatsappLink } from '@/lib/brand';
+import { brandPageSlug } from '@/lib/site-brands';
 import { AddToCartButton } from './add-to-cart-button';
 import { Ornament } from './ornament';
 import { ProductImage } from './product-image';
@@ -93,7 +94,7 @@ function Detail({ product }: { product: Product }) {
 
       <div className="flex flex-col">
         {product.brand ? (
-          <Link href={brandPageHref(product.brand)} className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold hover:text-gold-dark">
+          <Link href={`/marcas/${brandPageSlug(product.brand)}`} className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold hover:text-gold-dark">
             {product.brand}
           </Link>
         ) : (

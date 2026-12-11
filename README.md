@@ -66,17 +66,18 @@ merge cria a tag `vX.Y.Z` e a release no GitHub.
    com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
    no código resolve. `localhost` já é liberado para desenvolvimento.
 
-Os dados da marca (endereço, WhatsApp, textos) e a lista de marcas (nome, termo de busca e estilo) ficam em
-[brand.ts](src/lib/brand.ts). Para adicionar uma marca, inclua uma linha em `BRANDS`: a página `/marcas/<slug>` é criada
-no próximo build.
+Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
+(facetas, atualizadas a cada 5 minutos): `BRANDS` é só a lista curada, que define a ordem e o estilo tipográfico das
+marcas conhecidas. Uma marca nova cadastrada no painel aparece sozinha no carrossel, em `/marcas` e ganha a página
+`/marcas/<slug>`; uma marca curada sem produtos fica oculta.
 
 ### Marcas e tags (painel da Ponteguai)
 
 Cadastre a **marca** e as **tags** (por exemplo `masculino`, `feminino`, `amadeirado`, `arabe`) de cada produto no
 painel. O site usa:
 
-- a marca para as páginas `/marcas/<marca>` (o nome é casado ignorando acentos e maiúsculas, e "Paco Rabanne" atende a
-  página "Rabanne"); marcas fora da lista de `BRANDS` aparecem em "Outras marcas";
+- a marca para o carrossel, `/marcas`, as páginas `/marcas/<marca>` (o nome é casado ignorando acentos e maiúsculas, e
+  "Paco Rabanne" atende a página "Rabanne") e o seletor de marca em `/perfumes`;
 - as tags como filtros em `/perfumes` (as 12 mais usadas) e na página de cada produto.
 
-Em uma API sem esse suporte, as páginas de marca voltam a buscar pelo nome do produto.
+Em uma API sem esse suporte, o site volta à lista curada e as páginas de marca buscam pelo nome do produto.

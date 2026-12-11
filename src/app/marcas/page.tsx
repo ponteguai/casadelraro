@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { BrandsGrid } from '@/components/brands-list';
-import { OtherBrands } from '@/components/other-brands';
 import { Ornament } from '@/components/ornament';
 import { BRANDS, whatsappLink } from '@/lib/brand';
+import { loadSiteBrands } from '@/lib/site-brands';
 
 export const metadata: Metadata = {
   title: 'Marcas',
@@ -12,7 +12,10 @@ export const metadata: Metadata = {
   alternates: { canonical: '/marcas' },
 };
 
-export default function BrandsPage() {
+export const revalidate = 300;
+
+export default async function BrandsPage() {
+  const brands = await loadSiteBrands();
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
       <div className="flex flex-col items-center gap-3 text-center">
@@ -29,10 +32,8 @@ export default function BrandsPage() {
       </div>
 
       <div className="mt-12">
-        <BrandsGrid />
+        <BrandsGrid brands={brands} />
       </div>
-
-      <OtherBrands />
 
       <p className="mt-10 text-center text-sm text-ink-soft">
         Procura outra marca?{' '}

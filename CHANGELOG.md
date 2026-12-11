@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-11
+
+### Changed
+
+- **Brands come from the API.** The home page carousel (still names set as type), `/marcas` and the sitemap are built
+  on the server from `GET /facets` (revalidated every 5 minutes): curated brands that have products keep their order
+  and style and use the catalog's spelling for the filter; other catalog brands follow, each with its own
+  `/marcas/<slug>` page (rendered on first visit); curated brands without products are hidden. Without facets (older
+  API, API unreachable) the curated list is shown as before.
+- `/perfumes` has a brand selector (catalog brands with counts) that combines with the search and the tag chips and is
+  kept in the URL (`?marca=`). `/marcas` cards show how many perfumes each brand has; the "Outras marcas" block is gone
+  (those brands are in the grid).
+
 ## [0.4.0] - 2026-12-11
 
 ### Added
