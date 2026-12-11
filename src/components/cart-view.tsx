@@ -36,6 +36,7 @@ import {
   type CheckoutForm,
   type FieldErrors,
 } from '@/lib/checkout-form';
+import { checkoutButtonLabel, checkoutHint, paymentFlow } from '@/lib/payment-flow';
 import { useStore } from './store-provider';
 import { Ornament } from './ornament';
 
@@ -50,6 +51,7 @@ function cartKey(items: CartItem[]): string {
 export function CartView() {
   const { items, setQty, remove, clear } = useCart();
   const { profile } = useStore();
+  const flow = paymentFlow(profile);
   const router = useRouter();
 
   const key = cartKey(items);
@@ -182,7 +184,8 @@ export function CartView() {
         window.location.assign(result.checkoutUrl);
         return;
       }
-      const query = result.paymentIssue ? `?novo=1&pagamento=${result.paymentIssue}` : '?novo=1';
+      const issue = result.onlinePayments === false ? 'not_available' : result.paymentIssue;
+      const query = issue ? `?novo=1&pagamento=${issue}` : '?novo=1';
       router.push(`/pedido/${encodeURIComponent(result.token)}${query}`);
     } catch (error) {
       setSubmitting(false);
@@ -491,10 +494,10 @@ export function CartView() {
               disabled={submitting || !quote}
               className="bg-gold-gradient inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.25em] text-white shadow-[0_12px_30px_-12px_rgba(125,93,34,0.8)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              {submitting ? 'Enviando pedido…' : quote ? `Pagar ${formatBRL(quote.totalCents)}` : 'Calculando…'}
+              {flow === 'online' && <Lock className="h-4 w-4" aria-hidden="true" />}
+              {submitting ? 'Enviando pedido…' : checkoutButtonLabel(flow, quote ? quote.totalCents : null)}
             </button>
-            <p className="text-center text-xs text-ink-soft">Você será direcionado ao ambiente seguro de pagamento.</p>
+            {checkoutHint(flow) && <p className="text-center text-xs text-ink-soft">{checkoutHint(flow)}</p>}
           </form>
         </section>
       </div>

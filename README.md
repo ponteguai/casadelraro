@@ -31,6 +31,10 @@ A integração segue o guia do MCP da Ponteguai (`mcp.ponteguai.com.br`):
 - **Produtos indisponíveis:** quando o quote responde 400, os itens que não existem mais são removidos do carrinho e o
   comprador recebe um aviso.
 - **Modo de teste:** quando `testMode` está ativo, um aviso aparece no site, no checkout e no pedido.
+- **Loja sem pagamento online:** quando a API informa `onlinePayments: false` (loja sem gateway), o botão vira "Fazer
+  pedido", não há redirecionamento nem link de pagamento, e o pedido aparece como "Em verificação": a loja entra em
+  contato para combinar o pagamento. Com gateway, segue o fluxo "Pagar". APIs anteriores à 0.3.0 não mandam o campo e
+  o site mantém o fluxo online.
 - **Atacado:** a API só expõe o preço de varejo, então o atacado é atendido pelo WhatsApp.
 
 ## Rodar

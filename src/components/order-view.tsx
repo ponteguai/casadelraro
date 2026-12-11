@@ -17,15 +17,8 @@ import {
   type ShipmentStatus,
 } from '@/lib/storefront';
 import { whatsappLink } from '@/lib/brand';
+import { orderStatusLabel, paymentFlow } from '@/lib/payment-flow';
 import { Ornament } from './ornament';
-
-const ORDER_STATUS: Record<OrderStatus, string> = {
-  pending_payment: 'Aguardando pagamento',
-  paid: 'Pagamento confirmado',
-  in_fulfillment: 'Em preparação',
-  completed: 'Concluído',
-  cancelled: 'Cancelado',
-};
 
 const SHIPMENT_STATUS: Record<ShipmentStatus, string> = {
   pending: 'Aguardando envio',
@@ -158,7 +151,11 @@ export function OrderView({
 
   const { order } = state;
   const stepIndex = STEPS.indexOf(order.status);
+  const flow = paymentFlow(order);
+  // Without a gateway the store reviews the order and arranges the payment: never offer a payment link then
+  const manualPayment = flow === 'manual' || paymentIssue === 'not_available';
   const waitingPayment = order.status === 'pending_payment' && (order.payment === null || order.payment.status === 'pending' || order.payment.status === 'failed');
+  const underReview = order.status === 'pending_payment' && flow === 'manual';
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
@@ -171,10 +168,10 @@ export function OrderView({
       {justPlaced && (
         <div className="mb-8 rounded-2xl border border-gold/40 bg-white/80 p-6 text-center">
           <CheckCircle2 className="mx-auto h-8 w-8 text-gold" aria-hidden="true" />
-          <p className="mt-3 font-display text-3xl text-ink">Pedido recebido!</p>
+          <p className="mt-3 font-display text-3xl text-ink">{manualPayment ? 'Pedido em verificação' : 'Pedido recebido!'}</p>
           <p className="mt-2 text-sm text-ink-soft">
-            {paymentIssue === 'not_available'
-              ? 'A loja vai entrar em contato para combinar o pagamento.'
+            {manualPayment
+              ? 'Recebemos o seu pedido. A loja vai conferir e entrar em contato pelo WhatsApp ou e-mail para combinar o pagamento.'
               : paymentIssue === 'gateway_error'
                 ? 'O pagamento online está instável agora. Tente pagar novamente abaixo em alguns instantes.'
                 : 'Guarde o link desta página para acompanhar seu pedido.'}
@@ -199,7 +196,7 @@ export function OrderView({
 
       <section aria-label="Situação do pedido" className="mt-8 rounded-2xl border border-sand bg-white/80 p-5 sm:p-6">
         <p className="text-lg font-semibold text-ink" aria-live="polite">
-          {ORDER_STATUS[order.status] ?? order.status}
+          {orderStatusLabel(order.status, flow)}
         </p>
         {order.status !== 'cancelled' && stepIndex >= 0 && (
           <ol className="mt-5 grid grid-cols-4 gap-2" aria-label="Etapas">
@@ -207,7 +204,7 @@ export function OrderView({
               <li key={step} className="flex flex-col gap-2">
                 <span className={`h-1.5 rounded-full ${index <= stepIndex ? 'bg-gold-gradient' : 'bg-sand'}`} />
                 <span className={`text-[10px] uppercase tracking-[0.12em] sm:text-[11px] ${index <= stepIndex ? 'text-gold-dark' : 'text-ink-soft/70'}`}>
-                  {ORDER_STATUS[step]}
+                  {orderStatusLabel(step, flow)}
                   {index <= stepIndex && <span className="sr-only"> (concluído)</span>}
                 </span>
               </li>
@@ -227,7 +224,13 @@ export function OrderView({
           </p>
         )}
 
-        {waitingPayment && (
+        {underReview && (
+          <p className="mt-5 rounded-xl bg-marble px-4 py-3 text-sm text-ink-soft">
+            A loja vai conferir o pedido e entrar em contato para combinar o pagamento.
+          </p>
+        )}
+
+        {waitingPayment && !manualPayment && (
           <div className="mt-5">
             <button
               type="button"

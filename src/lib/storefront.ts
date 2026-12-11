@@ -17,6 +17,8 @@ export interface StoreProfile {
   redirectToSlug: string | null;
   /** The payment gateway is a sandbox: orders are test orders and nothing real is charged. */
   testMode: boolean;
+  /** The store has a payment gateway. False: orders are reviewed and the store arranges the payment. Missing before API 0.3.0. */
+  onlinePayments?: boolean;
   theme: unknown;
 }
 
@@ -96,6 +98,8 @@ export interface CheckoutResult {
   items: { description: string; quantity: number; unitPriceCents: number }[];
   checkoutUrl: string | null;
   paymentIssue: 'not_available' | 'gateway_error' | null;
+  /** Missing before API 0.3.0. False: no payment link, the store contacts the buyer. */
+  onlinePayments?: boolean;
 }
 
 export type ShipmentStatus = 'pending' | 'posted' | 'in_transit' | 'delivered' | 'failed';
@@ -130,6 +134,8 @@ export interface PublicOrder {
   items: { description: string; quantity: number; unitPriceCents: number }[];
   shipments: Shipment[];
   payment: { status: PaymentStatus | string; checkoutUrl: string | null } | null;
+  /** The store takes payments online now. Missing before API 0.3.0. */
+  onlinePayments?: boolean;
   refund?: { status: 'pending' | 'partial' | 'full'; refundedCents: number; pendingCents: number } | null;
 }
 
