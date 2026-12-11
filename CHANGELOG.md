@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Brands carousel keeps every curated brand**: the home carousel shows the 21 curated brands in their order and
+  typography even before they have products (the catalog spelling and count are used when they do), then the other
+  catalog brands; the /marcas grid still lists only brands with products. Catalog-only brands get one of eight
+  curated-style typographies, always the same for a given name, instead of a single default style.
 - **Powered-by credit**: the copyright line reads "© Casa del Raro · Loja com tecnologia Ponteguai" (in place of the
   domain), with Ponteguai linking to ponteguai.com.br (followed link, `rel="noopener"`).
 - **Footer**: the "Acompanhar meu pedido" link is gone (order tracking stays in the header as "Meu pedido").
