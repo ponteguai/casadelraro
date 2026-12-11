@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Footer address**: the store block shows the city and department (Ciudad del Este – Alto Paraná) above the country,
+  in an `<address>` element; `BRAND.city` and `BRAND.region` hold them.
 - **Home highlights**: the strip below the hero keeps three items (tradition, imports, shipping to all of Brazil); the
   store address stays in the "A Casa" section and the footer.
 

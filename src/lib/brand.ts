@@ -5,6 +5,8 @@ export const BRAND = {
   description: 'Perfumes importados no atacado e no varejo. Há mais de 30 anos de tradição no Paraguai, com envio para todo o Brasil.',
   yearsOfTradition: 30,
   address: 'Galeria Jebai Center • Piso 1',
+  city: 'Ciudad del Este',
+  region: 'Alto Paraná',
   country: 'Paraguai',
   instagram: 'casadelraro',
   instagramUrl: 'https://www.instagram.com/casadelraro/',

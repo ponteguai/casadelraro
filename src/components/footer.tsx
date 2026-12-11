@@ -34,11 +34,13 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm">
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
+              <address className="not-italic">
                 {BRAND.address}
                 <br />
+                {BRAND.city} – {BRAND.region}
+                <br />
                 {BRAND.country}
-              </span>
+              </address>
             </li>
             <li className="flex items-center gap-2">
               <Truck className="h-4 w-4" aria-hidden="true" /> Enviamos para todo o Brasil
