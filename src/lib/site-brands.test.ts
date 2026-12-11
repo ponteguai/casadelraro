@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BRANDS } from './brand';
-import { brandPageSlug, mergeBrands, resolveBrandPage } from './site-brands';
+import { brandPageSlug, mergeBrands, resolveBrandPage, showcaseBrands } from './site-brands';
 
 const facets = [
   { name: 'Lattafa', productCount: 12 },
@@ -38,6 +38,23 @@ describe('mergeBrands', () => {
     const merged = mergeBrands([...facets, { name: 'dior', productCount: 1 }, { name: 'Armaf ', productCount: 1 }]);
     const slugs = merged.map((brand) => brand.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it('gives catalog-only brands a stable style from the curated palette', () => {
+    const many = ['Armaf', 'Afnan', 'Rasasi', 'Ajmal', 'Zimaya', 'Orientica'].map((name) => ({ name, productCount: 1 }));
+    const styles = mergeBrands(many).map((brand) => brand.className);
+    expect(new Set(styles).size).toBeGreaterThan(1);
+    expect(mergeBrands([{ name: 'ARMAF', productCount: 9 }])[0]!.className).toBe(styles[0]);
+  });
+});
+
+describe('showcaseBrands', () => {
+  it('keeps every curated brand in order, using the catalog data when it has products, then the other brands', () => {
+    const shown = showcaseBrands(mergeBrands(facets));
+    expect(shown.slice(0, BRANDS.length).map((brand) => brand.name)).toEqual(BRANDS.map((brand) => brand.name));
+    expect(shown.find((brand) => brand.slug === 'dior')).toMatchObject({ apiName: 'DIOR', productCount: 4 });
+    expect(shown.find((brand) => brand.slug === 'prada')).toMatchObject({ apiName: null, className: BRANDS.find((b) => b.name === 'Prada')!.className });
+    expect(shown.slice(BRANDS.length).map((brand) => brand.slug)).toEqual(['armaf']);
   });
 });
 

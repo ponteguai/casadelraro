@@ -4,7 +4,7 @@ import { BrandsCarousel } from '@/components/brands-list';
 import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { BRAND, whatsappLink } from '@/lib/brand';
-import { loadSiteBrands } from '@/lib/site-brands';
+import { loadSiteBrands, showcaseBrands } from '@/lib/site-brands';
 
 const HIGHLIGHTS = [
   { icon: Award, title: `+${BRAND.yearsOfTradition} anos`, text: 'de tradição no Paraguai' },
@@ -16,7 +16,7 @@ const HIGHLIGHTS = [
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const brands = await loadSiteBrands();
+  const brands = showcaseBrands(await loadSiteBrands());
   return (
     <>
       <section className="bg-marble relative overflow-hidden border-b border-sand/70">

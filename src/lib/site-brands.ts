@@ -1,8 +1,30 @@
 import { BRANDS, brandSlug, findBrand, matchFacetBrand, normalizeBrandName } from './brand';
 import { getFacets, type FacetCount } from './storefront';
 
-/** Style for brands that are in the catalog but not in the curated list. */
-const DEFAULT_BRAND_STYLE = 'font-display text-2xl font-medium uppercase tracking-[0.2em]';
+/**
+ * Looks for brands that are in the catalog but not in the curated list, in the same spirit as the curated ones.
+ * Each brand always gets the same one (picked from its name), so the carousel keeps varied type without upkeep.
+ */
+const BRAND_STYLES = [
+  'font-display text-2xl font-medium uppercase tracking-[0.3em]',
+  'font-sans text-xl font-light uppercase tracking-[0.45em]',
+  'font-display text-3xl italic',
+  'font-sans text-xl font-semibold uppercase tracking-[0.3em]',
+  'font-display text-3xl font-medium',
+  'font-sans text-lg font-medium uppercase tracking-[0.35em]',
+  'font-display text-xl font-semibold uppercase tracking-[0.25em]',
+  'font-sans text-2xl font-bold lowercase tracking-tight',
+] as const;
+
+/** Stable style for a brand name (FNV-1a hash of the normalized name). */
+export function brandStyle(name: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of normalizeBrandName(name)) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return BRAND_STYLES[hash % BRAND_STYLES.length] ?? BRAND_STYLES[0];
+}
 
 /** A brand as the site shows it: curated look when known, the catalog's spelling for the API filter. */
 export interface SiteBrand {
@@ -65,7 +87,7 @@ export function mergeBrands(facetBrands: readonly FacetCount[] | null): SiteBran
       name: facet.name,
       apiName: facet.name,
       query: facet.name,
-      className: DEFAULT_BRAND_STYLE,
+      className: brandStyle(facet.name),
       productCount: facet.productCount,
       curated: false,
     });
@@ -74,6 +96,16 @@ export function mergeBrands(facetBrands: readonly FacetCount[] | null): SiteBran
 }
 
 export const BRANDS_REVALIDATE_SECONDS = 300;
+
+/**
+ * Home carousel: every curated brand in curated order and style (with the catalog spelling when it has products),
+ * then the other catalog brands. The /marcas grid keeps showing only brands with products.
+ */
+export function showcaseBrands(merged: readonly SiteBrand[]): SiteBrand[] {
+  const bySlug = new Map(merged.map((brand) => [brand.slug, brand]));
+  const curated = curatedOnly().map((brand) => bySlug.get(brand.slug) ?? brand);
+  return [...curated, ...merged.filter((brand) => !brand.curated)];
+}
 
 /** Server side: the brands to show, from the API's facets (cached), or the curated list when they are unavailable. */
 export async function loadSiteBrands(): Promise<SiteBrand[]> {
