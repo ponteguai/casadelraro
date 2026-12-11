@@ -44,7 +44,14 @@ pnpm dev            # http://localhost:3000
 | `NEXT_PUBLIC_STORE_SLUG` | `casadelraro` (slug da loja na Ponteguai) |
 | `NEXT_PUBLIC_SITE_URL` | `https://casadelraro.com.br` |
 
-`pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build` validam o projeto.
+`pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build` validam o projeto (o CI do GitHub roda os mesmos comandos).
+
+## Branches e releases
+
+Trabalhe em `dev`; `main` recebe as versões. Para cada mudança visível, adicione uma entrada em
+[CHANGELOG.md](CHANGELOG.md) e aumente `version` no `package.json` para o mesmo número
+(`node scripts/check-release.mjs` confere). Um push em `dev` que mexe no changelog abre ou atualiza o PR `dev → main`; o
+merge cria a tag `vX.Y.Z` e a release no GitHub.
 
 ## Publicar (casadelraro.com.br)
 

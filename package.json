@@ -2,7 +2,12 @@
   "name": "casadelraro-store",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Loja online da Casa del Raro (casadelraro.com.br), integrada à API pública da Ponteguai",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
