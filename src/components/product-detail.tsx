@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, Truck } from 'lucide-react';
 import { errorMessage, formatBRL, getProduct, isAbortError, MAX_QUANTITY, type Product } from '@/lib/storefront';
-import { whatsappLink } from '@/lib/brand';
+import { brandPageHref, whatsappLink } from '@/lib/brand';
 import { AddToCartButton } from './add-to-cart-button';
 import { Ornament } from './ornament';
 import { ProductImage } from './product-image';
@@ -92,7 +92,13 @@ function Detail({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-col">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Perfume importado</p>
+        {product.brand ? (
+          <Link href={brandPageHref(product.brand)} className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold hover:text-gold-dark">
+            {product.brand}
+          </Link>
+        ) : (
+          <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Perfume importado</p>
+        )}
         <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">{product.name}</h1>
         <p className="mt-5 text-3xl font-semibold text-gold-dark">{formatBRL(product.priceCents)}</p>
         <Ornament className="mt-6 justify-start" />
@@ -151,6 +157,19 @@ function Detail({ product }: { product: Product }) {
               Fale com a gente no WhatsApp
             </a>
           </li>
+          {product.tags && product.tags.length > 0 && (
+            <li className="flex flex-wrap gap-2" aria-label="Categorias">
+              {product.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/perfumes?tag=${encodeURIComponent(tag)}`}
+                  className="rounded-full border border-sand px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-ink-soft hover:border-gold hover:text-gold-dark"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </li>
+          )}
           <li className="text-xs uppercase tracking-[0.2em] text-ink-soft/70">SKU {product.sku}</li>
         </ul>
       </div>

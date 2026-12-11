@@ -1,11 +1,23 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
-import { errorMessage, isAbortError, listProductsPage, type Product } from '@/lib/storefront';
+import {
+  errorMessage,
+  getFacets,
+  isAbortError,
+  listProductsPage,
+  supportsBrandFilters,
+  type FacetCount,
+  type ListOptions,
+  type Product,
+  type ProductPage,
+} from '@/lib/storefront';
+import { matchFacetBrand } from '@/lib/brand';
 import { ProductCard, ProductCardSkeleton } from './product-card';
 
 const PAGE_SIZE = 24;
+const MAX_TAG_CHIPS = 12;
 
 interface Result {
   key: string;
@@ -17,36 +29,51 @@ interface Result {
 }
 
 export interface CatalogProps {
-  /** Search term the list starts with (from `?q=` or a brand). */
+  /** Search term the list starts with (from `?q=`). */
   initialQuery?: string;
+  /** Tag selected when the list starts (from `?tag=`). */
+  initialTag?: string;
+  /** Only this brand: the API's brand filter, or a name search on API versions without brands. */
+  brand?: { name: string; fallbackQuery: string };
   eyebrow?: string;
   title?: string;
   /** The page's main heading (h1) or a section heading (h2). */
   headingLevel?: 'h1' | 'h2';
   /** Brand pages show a fixed list: no search box, no "for <term>" in the count. */
   hideSearch?: boolean;
+  /** Filter chips built from the store's tags (shown only when the API offers them). */
+  showTagFilters?: boolean;
   /** Text when nothing matches and there is no search term to quote. */
   emptyMessage?: string;
-  /** Keep the search term in the page URL (`?q=`) so the list can be shared and survives a reload. */
+  /** Keep the search and tag in the page URL (`?q=`, `?tag=`) so the list can be shared and survives a reload. */
   syncQueryParam?: boolean;
 }
 
 export function Catalog({
   initialQuery = '',
+  initialTag = '',
+  brand,
   eyebrow = 'Coleção',
   title = 'Nossos perfumes',
   headingLevel = 'h2',
   hideSearch = false,
+  showTagFilters = false,
   emptyMessage = 'Nossa vitrine online está sendo preparada. Fale com a gente no WhatsApp!',
   syncQueryParam = false,
 }: CatalogProps) {
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
+  const [tag, setTag] = useState(initialTag.trim().toLowerCase());
+  const [tagChips, setTagChips] = useState<FacetCount[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const moreController = useRef<AbortController | null>(null);
+  // How the brand filter is applied: resolved once from the facets (the owner's spelling), then reused for "load more"
+  const brandMode = useRef<{ kind: 'unresolved' } | { kind: 'api'; name: string } | { kind: 'none' } | { kind: 'name' }>({ kind: 'unresolved' });
+  const brandName = brand?.name;
+  const brandFallback = brand?.fallbackQuery;
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 350);
@@ -56,19 +83,59 @@ export function Catalog({
   useEffect(() => {
     if (!syncQueryParam) return;
     const url = new URL(window.location.href);
-    if ((url.searchParams.get('q') ?? '') === search) return;
+    if ((url.searchParams.get('q') ?? '') === search && (url.searchParams.get('tag') ?? '') === tag) return;
     if (search) url.searchParams.set('q', search);
     else url.searchParams.delete('q');
+    if (tag) url.searchParams.set('tag', tag);
+    else url.searchParams.delete('tag');
     window.history.replaceState(window.history.state, '', url);
-  }, [search, syncQueryParam]);
+  }, [search, tag, syncQueryParam]);
 
-  const key = `${search}\u0000${attempt}`;
+  useEffect(() => {
+    if (!showTagFilters) return;
+    const controller = new AbortController();
+    getFacets({ signal: controller.signal })
+      .then((facets) => setTagChips(facets?.tags.slice(0, MAX_TAG_CHIPS) ?? []))
+      .catch(() => setTagChips([]));
+    return () => controller.abort();
+  }, [showTagFilters]);
+
+  const fetchPage = useCallback(
+    async (offset: number, signal: AbortSignal): Promise<ProductPage> => {
+      const base: ListOptions = { q: search || undefined, tags: tag ? [tag] : undefined, limit: PAGE_SIZE, offset };
+      if (!brandName || !brandFallback) return listProductsPage(base, { signal });
+      const byName = () => listProductsPage({ ...base, q: brandFallback, tags: undefined }, { signal });
+
+      if (brandMode.current.kind === 'unresolved') {
+        const facets = await getFacets({ signal }).catch((error: unknown) => {
+          if (isAbortError(error)) throw error;
+          return null;
+        });
+        if (facets === null) brandMode.current = { kind: 'name' };
+        else {
+          const match = matchFacetBrand(facets.brands, { name: brandName, query: brandFallback });
+          brandMode.current = match ? { kind: 'api', name: match } : { kind: 'none' };
+        }
+      }
+
+      const mode = brandMode.current;
+      if (mode.kind === 'none') return { items: [], total: 0 };
+      if (mode.kind !== 'api') return byName();
+      const page = await listProductsPage({ ...base, brand: mode.name }, { signal });
+      if (supportsBrandFilters(page)) return page;
+      brandMode.current = { kind: 'name' };
+      return byName();
+    },
+    [search, tag, brandName, brandFallback],
+  );
+
+  const key = `${search}\u0000${tag}\u0000${attempt}`;
   const loading = result?.key !== key;
 
   useEffect(() => {
     const controller = new AbortController();
     moreController.current?.abort();
-    listProductsPage({ q: search || undefined, limit: PAGE_SIZE, offset: 0 }, { signal: controller.signal })
+    fetchPage(0, controller.signal)
       .then((page) =>
         setResult({ key, items: page.items, total: page.total, lastPageFull: page.items.length === PAGE_SIZE, error: null }),
       )
@@ -77,7 +144,7 @@ export function Catalog({
         setResult({ key, items: [], total: null, lastPageFull: false, error: errorMessage(error) });
       });
     return () => controller.abort();
-  }, [key, search]);
+  }, [key, fetchPage]);
 
   const items = loading ? [] : (result?.items ?? []);
   const total = result?.total ?? null;
@@ -90,10 +157,7 @@ export function Catalog({
     setLoadingMore(true);
     setMoreError(null);
     try {
-      const page = await listProductsPage(
-        { q: search || undefined, limit: PAGE_SIZE, offset: result.items.length },
-        { signal: controller.signal },
-      );
+      const page = await fetchPage(result.items.length, controller.signal);
       setResult((current) => {
         if (!current || current.key !== result.key) return current;
         const seen = new Set(current.items.map((product) => product.id));
@@ -113,6 +177,7 @@ export function Catalog({
 
   const Heading = headingLevel;
   const quoted = search && !hideSearch ? ` para “${search}”` : '';
+  const chips = tag && !tagChips.some((chip) => chip.name === tag) ? [{ name: tag, productCount: 0 }, ...tagChips] : tagChips;
 
   return (
     <section id="perfumes" aria-labelledby="perfumes-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 sm:px-6">
@@ -144,8 +209,29 @@ export function Catalog({
         </div>
       )}
 
+      {chips.length > 0 && (
+        <div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2" role="group" aria-label="Filtrar por categoria">
+          {[{ name: '', productCount: 0 }, ...chips].map((chip) => {
+            const active = chip.name === tag;
+            return (
+              <button
+                key={chip.name || 'todos'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTag(chip.name)}
+                className={`h-9 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${active ? 'border-gold bg-gold text-white' : 'border-sand bg-white/70 text-ink-soft hover:border-gold hover:text-gold-dark'}`}
+              >
+                {chip.name || 'Todos'}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-ink-soft" aria-live="polite">
-        {!loading && !result?.error && total !== null ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${quoted}` : ' '}
+        {!loading && !result?.error && total !== null
+          ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${quoted}${tag ? ` · ${tag}` : ''}`
+          : ' '}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4" aria-busy={loading}>
@@ -170,7 +256,7 @@ export function Catalog({
 
       {!loading && !result?.error && items.length === 0 && (
         <p className="mx-auto mt-4 max-w-md rounded-2xl border border-sand bg-white/70 p-8 text-center text-sm text-ink-soft">
-          {quoted ? `Nenhum perfume encontrado${quoted}.` : emptyMessage}
+          {quoted || tag ? `Nenhum perfume encontrado${quoted}${tag ? ` em “${tag}”` : ''}.` : emptyMessage}
         </p>
       )}
 

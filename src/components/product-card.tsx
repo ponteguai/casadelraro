@@ -13,6 +13,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         <ProductImage src={product.imageUrls[0]} alt={product.name} priority={priority} />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+        {product.brand && (
+          <p className="-mb-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-gold">{product.brand}</p>
+        )}
         <h3 className="font-display text-lg leading-snug text-ink sm:text-xl">
           <Link href={href} prefetch={false} className="hover:text-gold-dark">
             {product.name}

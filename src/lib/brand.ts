@@ -66,3 +66,41 @@ export function brandHref(brand: Brand): string {
 export function findBrand(slug: string): Brand | undefined {
   return BRANDS.find((brand) => brandSlug(brand.name) === slug);
 }
+
+/** Lowercase, no accents or apostrophes, single spaces: "Lancôme" and "lancome" compare equal. */
+export function normalizeBrandName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * The brand as the store owner typed it in the dashboard, for the API's exact (case-insensitive) brand filter:
+ * the same name ignoring accents, or the brand that contains the search term (e.g. "Paco Rabanne" for "Rabanne").
+ */
+export function matchFacetBrand(facetBrands: readonly { name: string }[], brand: { name: string; query: string }): string | null {
+  const name = normalizeBrandName(brand.name);
+  const query = normalizeBrandName(brand.query);
+  const exact = facetBrands.find((facet) => normalizeBrandName(facet.name) === name);
+  if (exact) return exact.name;
+  return facetBrands.find((facet) => normalizeBrandName(facet.name).includes(query))?.name ?? null;
+}
+
+/** The curated brand that a catalog brand belongs to (same name, or containing its search term). */
+export function curatedBrandFor(catalogBrand: string): Brand | undefined {
+  const normalized = normalizeBrandName(catalogBrand);
+  return (
+    BRANDS.find((brand) => normalizeBrandName(brand.name) === normalized) ??
+    BRANDS.find((brand) => normalized.includes(normalizeBrandName(brand.query)))
+  );
+}
+
+/** Its page on this site: the curated brand page, or the catalog filtered by that brand. */
+export function brandPageHref(catalogBrand: string): string {
+  const curated = curatedBrandFor(catalogBrand);
+  return curated ? brandHref(curated) : '/perfumes?marca=' + encodeURIComponent(catalogBrand);
+}

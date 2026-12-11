@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-11
+
+### Added
+
+- **Brands and tags from the Ponteguai API.** Brand pages (`/marcas/<brand>`) use the API's `brand` filter: the
+  brand is resolved from `GET /facets` with the owner's spelling (ignoring accents and case, or the brand that contains
+  the search term, e.g. "Paco Rabanne" for Rabanne), so products whose name does not mention the brand are listed too.
+  `/marcas` adds "Outras marcas" (catalog brands outside the curated list, opening `/perfumes?marca=`), `/perfumes`
+  has tag filter chips (`?tag=`, kept in the URL), product cards show the brand, and the product page links its brand
+  and tags.
+- On an API without brand support (no `brand` field, `/facets` 404) everything falls back to the name search of 0.3.0.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

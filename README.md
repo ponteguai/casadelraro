@@ -69,3 +69,14 @@ merge cria a tag `vX.Y.Z` e a release no GitHub.
 Os dados da marca (endereço, WhatsApp, textos) e a lista de marcas (nome, termo de busca e estilo) ficam em
 [brand.ts](src/lib/brand.ts). Para adicionar uma marca, inclua uma linha em `BRANDS`: a página `/marcas/<slug>` é criada
 no próximo build.
+
+### Marcas e tags (painel da Ponteguai)
+
+Cadastre a **marca** e as **tags** (por exemplo `masculino`, `feminino`, `amadeirado`, `arabe`) de cada produto no
+painel. O site usa:
+
+- a marca para as páginas `/marcas/<marca>` (o nome é casado ignorando acentos e maiúsculas, e "Paco Rabanne" atende a
+  página "Rabanne"); marcas fora da lista de `BRANDS` aparecem em "Outras marcas";
+- as tags como filtros em `/perfumes` (as 12 mais usadas) e na página de cada produto.
+
+Em uma API sem esse suporte, as páginas de marca voltam a buscar pelo nome do produto.

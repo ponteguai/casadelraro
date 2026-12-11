@@ -36,7 +36,7 @@ export default async function BrandPage({ params }: { params: Params }) {
       </div>
       <div className="mt-6">
         <Catalog
-          initialQuery={brand.query}
+          brand={{ name: brand.name, fallbackQuery: brand.query }}
           eyebrow="Marca"
           title={brand.name}
           headingLevel="h1"

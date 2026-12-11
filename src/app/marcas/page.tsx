@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { BrandsGrid } from '@/components/brands-list';
+import { OtherBrands } from '@/components/other-brands';
 import { Ornament } from '@/components/ornament';
 import { BRANDS, whatsappLink } from '@/lib/brand';
 
@@ -30,6 +31,8 @@ export default function BrandsPage() {
       <div className="mt-12">
         <BrandsGrid />
       </div>
+
+      <OtherBrands />
 
       <p className="mt-10 text-center text-sm text-ink-soft">
         Procura outra marca?{' '}
