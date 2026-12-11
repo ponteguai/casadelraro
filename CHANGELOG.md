@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   when the new CEP does not know them, e.g. city-wide CEPs). Status for screen readers ("Buscando CEP…", "CEP não
   encontrado: preencha o endereço."); when the lookup is unavailable the form simply stays manual.
 
+### Changed
+
+- **Home highlights**: the strip below the hero keeps three items (tradition, imports, shipping to all of Brazil); the
+  store address stays in the "A Casa" section and the footer.
+
 ## [0.5.0] - 2026-12-11
 
 ### Changed

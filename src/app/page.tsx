@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Award, Gem, MapPin, MessageCircle, Search, Truck } from 'lucide-react';
+import { ArrowRight, Award, Gem, MessageCircle, Search, Truck } from 'lucide-react';
 import { BrandsCarousel } from '@/components/brands-list';
 import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
@@ -10,7 +10,6 @@ const HIGHLIGHTS = [
   { icon: Award, title: `+${BRAND.yearsOfTradition} anos`, text: 'de tradição no Paraguai' },
   { icon: Gem, title: 'Importados', text: 'perfumes originais das grandes casas' },
   { icon: Truck, title: 'Todo o Brasil', text: 'enviamos para todos os estados' },
-  { icon: MapPin, title: 'Loja física', text: BRAND.address },
 ];
 
 // The brands carousel follows the catalog (API facets) within five minutes
@@ -60,7 +59,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-label="Diferenciais" className="border-b border-sand/70 bg-ivory">
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-sand/60 md:grid-cols-4">
+        <ul className="mx-auto grid max-w-6xl grid-cols-1 gap-px bg-sand/60 sm:grid-cols-3">
           {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex flex-col items-center gap-2 bg-ivory px-4 py-7 text-center">
               <Icon className="h-5 w-5 text-gold" aria-hidden="true" />
