@@ -1,0 +1,59 @@
+# Casa del Raro: loja online
+
+Loja da **Casa del Raro** (perfumes importados, atacado e varejo, Galeria Jebai Center, Paraguai), feita em Next.js e
+integrada à **API pública da Ponteguai**. O visual segue o Instagram [@casadelraro](https://www.instagram.com/casadelraro/):
+mármore claro, dourado metálico, tipografia serifada e o ornamento de diamante dos posts.
+
+Domínio previsto: **casadelraro.com.br**.
+
+## O que tem
+
+| Rota | Página |
+|---|---|
+| `/` | Hero, diferenciais, catálogo com busca e paginação, "A Casa", contatos |
+| `/produto/[id]` | Detalhe do perfume (SEO + JSON-LD gerados no servidor, com cache de 30 s) |
+| `/carrinho` | Carrinho com preço calculado pelo servidor (`quote`) e checkout (entrega ou retirada) |
+| `/pedido` | Abre o último pedido feito neste dispositivo |
+| `/pedido/[token]` | Acompanhamento: status, pagamento, reembolso, envios com rastreio e histórico |
+
+A integração segue o guia do MCP da Ponteguai (`mcp.ponteguai.com.br`):
+
+- [storefront.ts](src/lib/storefront.ts) é o client gerado pelo `get_client_snippet`, completado com os campos do guia
+  (`refund`, `trackingUrl`, `events`).
+- **Preço:** os valores ficam em centavos e sempre vêm do servidor. O navegador só envia produto e quantidade.
+- **Checkout:** cada tentativa usa uma `Idempotency-Key` própria. A chave só é reaproveitada em falha de rede, 429 ou
+  5xx. Erros de validação aparecem no campo correspondente.
+- **Pedido:** o token é salvo no `localStorage` antes do redirecionamento para o pagamento. O `Referrer-Policy` fica em
+  `same-origin`, para o token nunca vazar para outros sites.
+- **Produtos indisponíveis:** quando o quote responde 400, os itens que não existem mais são removidos do carrinho e o
+  comprador recebe um aviso.
+- **Modo de teste:** quando `testMode` está ativo, um aviso aparece no site, no checkout e no pedido.
+- **Atacado:** a API só expõe o preço de varejo, então o atacado é atendido pelo WhatsApp.
+
+## Rodar
+
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev            # http://localhost:3000
+```
+
+| Variável | Padrão |
+|---|---|
+| `NEXT_PUBLIC_PONTEGUAI_API_URL` | `https://api.ponteguai.com.br` |
+| `NEXT_PUBLIC_STORE_SLUG` | `casadelraro` (slug da loja na Ponteguai) |
+| `NEXT_PUBLIC_SITE_URL` | `https://casadelraro.com.br` |
+
+`pnpm test`, `pnpm typecheck`, `pnpm lint` e `pnpm build` validam o projeto.
+
+## Publicar (casadelraro.com.br)
+
+1. Crie a loja com o slug `casadelraro` no painel da Ponteguai e cadastre os produtos com fotos.
+2. Faça o deploy (por exemplo, na Vercel) com as variáveis acima.
+3. Aponte o DNS de `casadelraro.com.br` para a hospedagem.
+4. **CORS:** a API só aceita chamadas do navegador vindas de domínios autorizados para a loja. No painel da Ponteguai,
+   em Configurações da loja, adicione `https://casadelraro.com.br` como domínio próprio ou origem permitida. Faça o mesmo
+   com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
+   no código resolve. `localhost` já é liberado para desenvolvimento.
+
+Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts).
