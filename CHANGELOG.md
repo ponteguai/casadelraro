@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-11
+
+### Changed
+
+- **Orders without online payment**: when the Ponteguai API says the store has no payment gateway
+  (`onlinePayments: false`, API 0.3.0), the checkout button reads "Fazer pedido · R$ …" (no lock icon, no payment
+  redirect), the confirmation says "Pedido em verificação" and the order page shows the status "Em verificação" with
+  "a loja vai entrar em contato para combinar o pagamento", without a "Pagar" button. With a gateway the "Pagar" flow is
+  unchanged; while the store profile is loading the button reads "Finalizar pedido"; older APIs keep the online flow.
+- **Brands carousel keeps every curated brand**: the home carousel shows the 21 curated brands in their order and
+  typography even before they have products (the catalog spelling and count are used when they do), then the other
+  catalog brands; the /marcas grid still lists only brands with products. Catalog-only brands get one of eight
+  curated-style typographies, always the same for a given name, instead of a single default style.
+
 ## [0.6.0] - 2026-12-11
 
 ### Added
@@ -17,10 +31,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Brands carousel keeps every curated brand**: the home carousel shows the 21 curated brands in their order and
-  typography even before they have products (the catalog spelling and count are used when they do), then the other
-  catalog brands; the /marcas grid still lists only brands with products. Catalog-only brands get one of eight
-  curated-style typographies, always the same for a given name, instead of a single default style.
 - **Powered-by credit**: the copyright line reads "© Casa del Raro · Loja com tecnologia Ponteguai" (in place of the
   domain), with Ponteguai linking to ponteguai.com.br (followed link, `rel="noopener"`).
 - **Footer**: the "Acompanhar meu pedido" link is gone (order tracking stays in the header as "Meu pedido").
