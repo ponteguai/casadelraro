@@ -16,7 +16,7 @@ Read the [README](../README.md) before larger changes.
 | Brand facts (address, WhatsApp, texts from the Instagram profile) | `src/lib/brand.ts` |
 | Checkout form validation and payload | `src/lib/checkout-form.ts` |
 | Cart state (`useSyncExternalStore` over localStorage) | `src/lib/cart-store.ts` |
-| Pages | `src/app/` (`/`, `/produto/[id]`, `/carrinho`, `/pedido`, `/pedido/[token]`) |
+| Pages | `src/app/` (`/`, `/perfumes`, `/marcas`, `/marcas/[slug]`, `/produto/[id]`, `/carrinho`, `/pedido`, `/pedido/[token]`) |
 | UI | `src/components/` |
 | Design tokens (ivory/marble, gold, serif) | `src/app/globals.css` (`@theme`) |
 

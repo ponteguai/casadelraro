@@ -46,4 +46,23 @@ export const BRANDS = [
   { name: 'Al Wataniah', query: 'Wataniah', className: 'font-display text-xl font-medium uppercase tracking-[0.25em]' },
 ] as const;
 
-export const BRAND_PARAM = 'marca';
+export type Brand = (typeof BRANDS)[number];
+
+/** URL slug of a brand page: "Victoria’s Secret" → "victorias-secret", "Lancôme" → "lancome". */
+export function brandSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function brandHref(brand: Brand): string {
+  return '/marcas/' + brandSlug(brand.name);
+}
+
+export function findBrand(slug: string): Brand | undefined {
+  return BRANDS.find((brand) => brandSlug(brand.name) === slug);
+}

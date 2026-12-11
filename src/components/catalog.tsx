@@ -5,7 +5,7 @@ import { RefreshCw, Search } from 'lucide-react';
 import { errorMessage, isAbortError, listProductsPage, type Product } from '@/lib/storefront';
 import { ProductCard, ProductCardSkeleton } from './product-card';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 interface Result {
   key: string;
@@ -16,7 +16,30 @@ interface Result {
   error: string | null;
 }
 
-export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
+export interface CatalogProps {
+  /** Search term the list starts with (from `?q=` or a brand). */
+  initialQuery?: string;
+  eyebrow?: string;
+  title?: string;
+  /** The page's main heading (h1) or a section heading (h2). */
+  headingLevel?: 'h1' | 'h2';
+  /** Brand pages show a fixed list: no search box, no "for <term>" in the count. */
+  hideSearch?: boolean;
+  /** Text when nothing matches and there is no search term to quote. */
+  emptyMessage?: string;
+  /** Keep the search term in the page URL (`?q=`) so the list can be shared and survives a reload. */
+  syncQueryParam?: boolean;
+}
+
+export function Catalog({
+  initialQuery = '',
+  eyebrow = 'Coleção',
+  title = 'Nossos perfumes',
+  headingLevel = 'h2',
+  hideSearch = false,
+  emptyMessage = 'Nossa vitrine online está sendo preparada. Fale com a gente no WhatsApp!',
+  syncQueryParam = false,
+}: CatalogProps) {
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
   const [attempt, setAttempt] = useState(0);
@@ -29,6 +52,15 @@ export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
     const timer = setTimeout(() => setSearch(query.trim()), 350);
     return () => clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    if (!syncQueryParam) return;
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get('q') ?? '') === search) return;
+    if (search) url.searchParams.set('q', search);
+    else url.searchParams.delete('q');
+    window.history.replaceState(window.history.state, '', url);
+  }, [search, syncQueryParam]);
 
   const key = `${search}\u0000${attempt}`;
   const loading = result?.key !== key;
@@ -79,38 +111,41 @@ export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
     }
   };
 
+  const Heading = headingLevel;
+  const quoted = search && !hideSearch ? ` para “${search}”` : '';
+
   return (
     <section id="perfumes" aria-labelledby="perfumes-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 sm:px-6">
       <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">Coleção</p>
-        <h2 id="perfumes-title" className="font-display text-4xl text-ink sm:text-5xl">
-          Nossos perfumes
-        </h2>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-gold">{eyebrow}</p>
+        <Heading id="perfumes-title" className="font-display text-4xl text-ink sm:text-5xl">
+          {title}
+        </Heading>
       </div>
 
-      <div className="mx-auto mt-8 max-w-xl">
-        <label htmlFor="busca" className="sr-only">
-          Buscar perfume
-        </label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-dark" aria-hidden="true" />
-          <input
-            id="busca"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por nome ou marca (ex.: Dior, Creed, Xerjoff)"
-            maxLength={100}
-            autoComplete="off"
-            className="h-13 w-full rounded-full border border-sand bg-white/80 pl-12 pr-5 text-sm shadow-inner outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
-          />
+      {!hideSearch && (
+        <div className="mx-auto mt-8 max-w-xl">
+          <label htmlFor="busca" className="sr-only">
+            Buscar perfume
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-dark" aria-hidden="true" />
+            <input
+              id="busca"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Buscar por nome ou marca (ex.: Dior, Creed, Xerjoff)"
+              maxLength={100}
+              autoComplete="off"
+              className="h-13 w-full rounded-full border border-sand bg-white/80 pl-12 pr-5 text-sm shadow-inner outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-ink-soft" aria-live="polite">
-        {!loading && !result?.error && total !== null
-          ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${search ? ` para “${search}”` : ''}`
-          : ' '}
+        {!loading && !result?.error && total !== null ? `${total} ${total === 1 ? 'perfume' : 'perfumes'}${quoted}` : ' '}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4" aria-busy={loading}>
@@ -135,7 +170,7 @@ export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
 
       {!loading && !result?.error && items.length === 0 && (
         <p className="mx-auto mt-4 max-w-md rounded-2xl border border-sand bg-white/70 p-8 text-center text-sm text-ink-soft">
-          {search ? `Nenhum perfume encontrado para “${search}”.` : 'Nossa vitrine online está sendo preparada. Fale com a gente no WhatsApp!'}
+          {quoted ? `Nenhum perfume encontrado${quoted}.` : emptyMessage}
         </p>
       )}
 
@@ -146,6 +181,10 @@ export function Catalog({ initialQuery = '' }: { initialQuery?: string }) {
               {moreError}
             </p>
           )}
+          <p className="text-xs text-ink-soft">
+            Mostrando {items.length}
+            {total !== null ? ` de ${total}` : ''}
+          </p>
           <button
             type="button"
             onClick={loadMore}

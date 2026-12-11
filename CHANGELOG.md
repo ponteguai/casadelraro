@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- **Pages for the catalog**, now that the store has more than 100 products: `/perfumes` (full catalog, search kept in
+  the URL as `?q=`, 24 per page with "Mostrando X de Y"), `/marcas` (every brand) and `/marcas/<brand>` (statically
+  generated, with its own title and description; unknown brands are a 404). `sitemap.xml` lists them.
+- Mobile section bar (Marcas · Perfumes · Pedido) under the header.
+
+### Changed
+
+- The home page no longer lists products: the brands carousel links to the brand pages (plus "Ver todas as marcas"), and
+  a search band sends the buyer to `/perfumes?q=` (a plain GET form, works without JavaScript). Header, product, cart
+  and 404 links point to `/perfumes`.
+- Product links are no longer prefetched, so a catalog page does not make dozens of server-side API reads.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

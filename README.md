@@ -10,7 +10,10 @@ Domínio previsto: **casadelraro.com.br**.
 
 | Rota | Página |
 |---|---|
-| `/` | Hero, diferenciais, catálogo com busca e paginação, "A Casa", contatos |
+| `/` | Hero, diferenciais, carrossel de marcas, busca (leva a `/perfumes?q=`), "A Casa", contatos |
+| `/perfumes` | Catálogo completo com busca (`?q=`, mantida na URL) e paginação de 24 em 24 |
+| `/marcas` | Todas as marcas |
+| `/marcas/[marca]` | Perfumes de uma marca (estática, com título e descrição próprios para SEO) |
 | `/produto/[id]` | Detalhe do perfume (SEO + JSON-LD gerados no servidor, com cache de 30 s) |
 | `/carrinho` | Carrinho com preço calculado pelo servidor (`quote`) e checkout (entrega ou retirada) |
 | `/pedido` | Abre o último pedido feito neste dispositivo |
@@ -63,4 +66,6 @@ merge cria a tag `vX.Y.Z` e a release no GitHub.
    com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
    no código resolve. `localhost` já é liberado para desenvolvimento.
 
-Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts).
+Os dados da marca (endereço, WhatsApp, textos) e a lista de marcas (nome, termo de busca e estilo) ficam em
+[brand.ts](src/lib/brand.ts). Para adicionar uma marca, inclua uma linha em `BRANDS`: a página `/marcas/<slug>` é criada
+no próximo build.

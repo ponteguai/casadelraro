@@ -9,7 +9,7 @@ export default function NotFound() {
       <Ornament className="mt-6" />
       <p className="mt-6 text-ink-soft">O que você procura pode ter mudado de lugar.</p>
       <Link
-        href="/#perfumes"
+        href="/perfumes"
         className="bg-gold-gradient mt-8 inline-flex h-12 items-center rounded-full px-8 text-xs font-semibold uppercase tracking-[0.25em] text-white"
       >
         Ver perfumes

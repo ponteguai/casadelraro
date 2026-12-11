@@ -30,7 +30,7 @@ export function ProductDetail({ id, initial }: { id: string; initial: Product | 
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link href="/#perfumes" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft hover:text-gold-dark">
+      <Link href="/perfumes" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft hover:text-gold-dark">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar aos perfumes
       </Link>
 
@@ -40,7 +40,7 @@ export function ProductDetail({ id, initial }: { id: string; initial: Product | 
         <div role="alert" className="mx-auto mt-12 flex max-w-md flex-col items-center gap-4 rounded-2xl border border-sand bg-white/70 p-10 text-center">
           <p className="text-ink-soft">{state.message}</p>
           {state.notFound ? (
-            <Link href="/#perfumes" className="rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ivory">
+            <Link href="/perfumes" className="rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ivory">
               Ver outros perfumes
             </Link>
           ) : (

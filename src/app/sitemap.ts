@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { BRAND } from '@/lib/brand';
+import { BRAND, BRANDS, brandSlug } from '@/lib/brand';
 import { listProductsPage, type Product } from '@/lib/storefront';
 
 export const revalidate = 3600;
@@ -26,6 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await allProducts();
   return [
     { url: BRAND.siteUrl + '/', changeFrequency: 'daily', priority: 1 },
+    { url: BRAND.siteUrl + '/perfumes', changeFrequency: 'daily', priority: 0.9 },
+    { url: BRAND.siteUrl + '/marcas', changeFrequency: 'weekly', priority: 0.8 },
+    ...BRANDS.map((brand) => ({
+      url: BRAND.siteUrl + '/marcas/' + brandSlug(brand.name),
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
     ...products.map((product) => ({
       url: BRAND.siteUrl + '/produto/' + encodeURIComponent(product.id),
       changeFrequency: 'weekly' as const,

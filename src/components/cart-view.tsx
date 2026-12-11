@@ -183,7 +183,7 @@ export function CartView() {
         )}
         <Ornament className="mt-6" />
         <Link
-          href="/#perfumes"
+          href="/perfumes"
           className="bg-gold-gradient mt-8 inline-flex h-12 items-center rounded-full px-8 text-xs font-semibold uppercase tracking-[0.25em] text-white"
         >
           Ver perfumes
