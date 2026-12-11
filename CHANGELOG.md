@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Powered-by credit**: a discreet "Loja com tecnologia Ponteguai" line under the copyright links to ponteguai.com.br
   (followed link, `rel="noopener"`).
+- **Footer**: the "Acompanhar meu pedido" link is gone (order tracking stays in the header as "Meu pedido").
 - **Footer address**: the store block shows the city and department (Ciudad del Este – Alto Paraná) above the country,
   in an `<address>` element; `BRAND.city` and `BRAND.region` hold them.
 - **Home highlights**: the strip below the hero keeps three items (tradition, imports, shipping to all of Brazil); the

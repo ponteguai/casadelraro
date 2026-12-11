@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { MapPin, MessageCircle, Truck } from 'lucide-react';
 import { BRAND, whatsappLink } from '@/lib/brand';
 import { InstagramIcon as Instagram } from './icons';
@@ -44,11 +43,6 @@ export function Footer() {
             </li>
             <li className="flex items-center gap-2">
               <Truck className="h-4 w-4" aria-hidden="true" /> Enviamos para todo o Brasil
-            </li>
-            <li>
-              <Link href="/pedido" className="underline decoration-gold/50 underline-offset-4 hover:text-gold-light">
-                Acompanhar meu pedido
-              </Link>
             </li>
           </ul>
         </div>
