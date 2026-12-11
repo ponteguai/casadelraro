@@ -5,15 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] - 2026-12-11
-
-### Added
-
-- **CEP autocomplete at checkout**: when the CEP reaches 8 digits the address is looked up in the Ponteguai API
-  (`GET /v1/public/postal-codes/{cep}`) and street, neighborhood, city and state are filled; the focus moves to
-  "Número". Fields the buyer typed are never overwritten; values filled from a previous CEP are replaced (or cleared
-  when the new CEP does not know them, e.g. city-wide CEPs). Status for screen readers ("Buscando CEP…", "CEP não
-  encontrado: preencha o endereço."); when the lookup is unavailable the form simply stays manual.
+## [0.7.0] - 2026-12-11
 
 ### Changed
 
@@ -26,6 +18,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   typography even before they have products (the catalog spelling and count are used when they do), then the other
   catalog brands; the /marcas grid still lists only brands with products. Catalog-only brands get one of eight
   curated-style typographies, always the same for a given name, instead of a single default style.
+
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- **CEP autocomplete at checkout**: when the CEP reaches 8 digits the address is looked up in the Ponteguai API
+  (`GET /v1/public/postal-codes/{cep}`) and street, neighborhood, city and state are filled; the focus moves to
+  "Número". Fields the buyer typed are never overwritten; values filled from a previous CEP are replaced (or cleared
+  when the new CEP does not know them, e.g. city-wide CEPs). Status for screen readers ("Buscando CEP…", "CEP não
+  encontrado: preencha o endereço."); when the lookup is unavailable the form simply stays manual.
+
+### Changed
+
 - **Powered-by credit**: the copyright line reads "© Casa del Raro · Loja com tecnologia Ponteguai" (in place of the
   domain), with Ponteguai linking to ponteguai.com.br (followed link, `rel="noopener"`).
 - **Footer**: the "Acompanhar meu pedido" link is gone (order tracking stays in the header as "Meu pedido").
