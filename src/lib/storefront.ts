@@ -301,6 +301,28 @@ export function createPaymentLink(token: string): Promise<{ checkoutUrl: string 
   });
 }
 
+/** What a CEP tells about an address (the buyer still types the number). */
+export interface PostalCodeAddress {
+  postalCode: string;
+  street: string | null;
+  neighborhood: string | null;
+  city: string;
+  state: string;
+}
+
+/**
+ * Address of a CEP to prefill the form; null when the CEP does not exist (or the API predates the lookup).
+ * Throws StorefrontError when the lookup is unavailable: the form simply stays manual.
+ */
+export async function lookupPostalCode(postalCode: string, signal?: AbortSignal): Promise<PostalCodeAddress | null> {
+  try {
+    return await request<PostalCodeAddress>('/v1/public/postal-codes/' + encodeURIComponent(postalCode.replace(/\D/g, '')), { signal });
+  } catch (error) {
+    if (error instanceof StorefrontError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export function formatBRL(cents: number): string {

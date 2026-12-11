@@ -13,6 +13,7 @@ import {
   getProduct,
   isAbortError,
   isSafeRedirect,
+  lookupPostalCode,
   MAX_QUANTITY,
   newIdempotencyKey,
   quoteCart,
@@ -23,7 +24,10 @@ import {
 import {
   EMPTY_FORM,
   NOTES_MAX,
+  POSTAL_CODE_FIELDS,
   UFS,
+  applyPostalCodeAddress,
+  digits,
   fieldFromApiMessage,
   formatCep,
   toCheckoutInput,
@@ -60,6 +64,41 @@ export function CartView() {
   const [redirecting, setRedirecting] = useState(false);
   const idempotencyKey = useRef<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // Address fields the buyer typed: a CEP lookup never overwrites them
+  const editedAddress = useRef(new Set<CheckoutField>());
+  const [cepLookup, setCepLookup] = useState<{ cep: string; status: 'loading' | 'found' | 'not-found' | 'failed' } | null>(null);
+  const cepDigits = digits(form.postalCode);
+  const lookupCep = form.delivery === 'shipping' && cepDigits.length === 8 ? cepDigits : null;
+
+  useEffect(() => {
+    if (!lookupCep) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setCepLookup({ cep: lookupCep, status: 'loading' });
+      try {
+        const address = await lookupPostalCode(lookupCep, controller.signal);
+        if (!address) {
+          setCepLookup({ cep: lookupCep, status: 'not-found' });
+          return;
+        }
+        setForm((current) => applyPostalCodeAddress(current, address, editedAddress.current).form);
+        setCepLookup({ cep: lookupCep, status: 'found' });
+        // After the fill, the next thing to type is the house number
+        requestAnimationFrame(() => {
+          const number = formRef.current?.querySelector<HTMLInputElement>('[name="number"]');
+          if (number && number.value === '') number.focus();
+        });
+      } catch (error) {
+        if (!isAbortError(error)) setCepLookup({ cep: lookupCep, status: 'failed' });
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [lookupCep]);
+
+  const cepStatus = cepLookup && cepLookup.cep === lookupCep ? cepLookup.status : null;
 
   // A different cart is a different checkout attempt.
   useEffect(() => {
@@ -105,6 +144,7 @@ export function CartView() {
   const quoteLines = useMemo(() => new Map(quote?.lines.map((line) => [line.productId, line]) ?? []), [quote]);
 
   const update = (field: CheckoutField, value: string) => {
+    if ((POSTAL_CODE_FIELDS as readonly CheckoutField[]).includes(field)) editedAddress.current.add(field);
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
   };
@@ -363,6 +403,15 @@ export function CartView() {
                       placeholder="00000-000"
                       required
                     />
+                    <p className="mt-1 min-h-4 text-xs text-ink-soft" aria-live="polite">
+                      {cepStatus === 'loading'
+                        ? 'Buscando CEP…'
+                        : cepStatus === 'found'
+                          ? 'Endereço preenchido pelo CEP. Confira e informe o número.'
+                          : cepStatus === 'not-found'
+                            ? 'CEP não encontrado: preencha o endereço.'
+                            : ''}
+                    </p>
                   </div>
                   <div className="col-span-3">
                     <label htmlFor="state" className="mb-1 block text-xs font-medium text-ink-soft">

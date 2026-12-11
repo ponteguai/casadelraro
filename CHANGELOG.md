@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- **CEP autocomplete at checkout**: when the CEP reaches 8 digits the address is looked up in the Ponteguai API
+  (`GET /v1/public/postal-codes/{cep}`) and street, neighborhood, city and state are filled; the focus moves to
+  "Número". Fields the buyer typed are never overwritten; values filled from a previous CEP are replaced (or cleared
+  when the new CEP does not know them, e.g. city-wide CEPs). Status for screen readers ("Buscando CEP…", "CEP não
+  encontrado: preencha o endereço."); when the lookup is unavailable the form simply stays manual.
+
 ## [0.5.0] - 2026-12-11
 
 ### Changed
