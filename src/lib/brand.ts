@@ -19,16 +19,31 @@ export function whatsappLink(message?: string): string {
 }
 
 /**
- * Houses featured on the store's Instagram posts. `query` is the catalog search term (the API searches product names).
- * Names are set as plain type: no third-party logos.
+ * Houses the store carries. `query` is the catalog search term (the API searches product names), chosen to match the
+ * usual spellings (accents, apostrophes, "Paco Rabanne"). Names are set as plain type: no third-party logos.
  */
 export const BRANDS = [
+  { name: 'Chanel', query: 'Chanel', className: 'font-sans text-xl font-semibold uppercase tracking-[0.4em]' },
   { name: 'Dior', query: 'Dior', className: 'font-display text-4xl font-medium tracking-wide' },
-  { name: 'Creed', query: 'Creed', className: 'font-display text-2xl font-semibold uppercase tracking-[0.35em]' },
   { name: 'Xerjoff', query: 'Xerjoff', className: 'font-sans text-lg font-light uppercase tracking-[0.45em]' },
-  { name: 'Paco Rabanne', query: 'Paco Rabanne', className: 'font-sans text-xl font-semibold lowercase tracking-tight' },
-  { name: 'Versace', query: 'Versace', className: 'font-display text-2xl font-medium uppercase tracking-[0.3em]' },
+  { name: 'Creed', query: 'Creed', className: 'font-display text-2xl font-semibold uppercase tracking-[0.35em]' },
+  { name: 'Nishane', query: 'Nishane', className: 'font-display text-xl font-medium uppercase tracking-[0.3em]' },
+  { name: 'Louis Vuitton', query: 'Vuitton', className: 'font-sans text-base font-medium uppercase tracking-[0.3em]' },
+  { name: 'Sospiro', query: 'Sospiro', className: 'font-display text-3xl italic' },
+  { name: 'Maison Francis Kurkdjian', query: 'Kurkdjian', className: 'font-display text-base font-medium uppercase leading-snug tracking-[0.2em]' },
+  { name: 'Yves Saint Laurent', query: 'Saint Laurent', className: 'font-display text-lg font-medium uppercase tracking-[0.2em]' },
   { name: 'Giorgio Armani', query: 'Armani', className: 'font-display text-lg font-medium uppercase tracking-[0.25em]' },
+  { name: 'Carolina Herrera', query: 'Herrera', className: 'font-display text-2xl font-medium' },
+  { name: 'Rabanne', query: 'Rabanne', className: 'font-sans text-2xl font-semibold lowercase tracking-tight' },
+  { name: 'Jean Paul Gaultier', query: 'Gaultier', className: 'font-sans text-base font-semibold uppercase tracking-[0.2em]' },
+  { name: 'Prada', query: 'Prada', className: 'font-sans text-2xl font-bold uppercase tracking-[0.3em]' },
+  { name: 'Valentino', query: 'Valentino', className: 'font-display text-2xl font-medium uppercase tracking-[0.35em]' },
+  { name: 'Versace', query: 'Versace', className: 'font-display text-2xl font-medium uppercase tracking-[0.3em]' },
+  { name: 'Lancôme', query: 'Lanc', className: 'font-display text-3xl font-medium' },
+  { name: 'Mugler', query: 'Mugler', className: 'font-sans text-xl font-light uppercase tracking-[0.5em]' },
+  { name: 'Victoria’s Secret', query: 'Victoria', className: 'font-display text-2xl italic' },
+  { name: 'Lattafa', query: 'Lattafa', className: 'font-sans text-xl font-medium uppercase tracking-[0.35em]' },
+  { name: 'Al Wataniah', query: 'Wataniah', className: 'font-display text-xl font-medium uppercase tracking-[0.25em]' },
 ] as const;
 
 export const BRAND_PARAM = 'marca';

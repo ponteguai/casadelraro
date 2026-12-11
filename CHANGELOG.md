@@ -9,9 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Brands section** on the landing page ("As grandes casas da perfumaria"): Dior, Creed, Xerjoff, Paco Rabanne, Versace and
-  Giorgio Armani, the houses featured on the store's Instagram, set as type (no third-party logos). Each card opens the
-  catalog filtered by that brand (`/?marca=<brand>#perfumes`); "Marcas" in the header menu.
+- **Brands carousel** on the landing page ("As grandes casas da perfumaria"): 21 houses the store carries (Chanel, Dior,
+  Xerjoff, Creed, Nishane, Louis Vuitton, Sospiro, Maison Francis Kurkdjian, Yves Saint Laurent, Giorgio Armani, Carolina
+  Herrera, Rabanne, Jean Paul Gaultier, Prada, Valentino, Versace, Lancôme, Mugler, Victoria’s Secret, Lattafa, Al
+  Wataniah), set as type (no third-party logos), in an infinite marquee that pauses on hover/focus and becomes a
+  swipeable row for reduced motion. Each card opens the catalog filtered by that brand (`/?marca=<brand>#perfumes`);
+  "Marcas" in the header menu.
 
 ## [0.1.0] - 2026-12-11
 
