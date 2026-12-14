@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-14
+
+### Added
+
+- **Banners in the home carousel**, shown before the highlighted products (the carousel holds at most 6 slides, so
+  the number of product slides shrinks as banners are added, never below 2; products left out move to "Em destaque").
+  They live in the repository: pictures in `public/banners` (a desktop file of about 1920 px and a mobile one of
+  900 x 1125) and the list in `src/lib/banners.ts`. A banner is either a picture with text and a button drawn by the
+  page (`title`, `text`, `ctaLabel`, `tone`, `position`), or a picture that already carries its text (no `title`): the
+  whole slide is the link and `alt` names it. External links (WhatsApp, Instagram) open in a new tab.
+- Three placeholder banners with free-licence photos (Unsplash); replace them with the store's own campaign art.
+
+### Changed
+
+- The carousel is now labelled "Destaques da loja" instead of "Perfumes em destaque".
+
 ## [0.8.0] - 2026-12-14
 
 ### Changed

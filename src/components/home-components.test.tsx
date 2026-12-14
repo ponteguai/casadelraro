@@ -2,9 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AnnouncementBar } from './announcement-bar';
 import { HeroCarousel, type HeroSlide } from './hero-carousel';
+import type { Banner } from '../lib/banners';
 import { ProductImage } from './product-image';
 
 const slides: HeroSlide[] = ['a', 'b', 'c'].map((id) => ({
+  kind: 'product' as const,
   id,
   href: '/produto/' + id,
   name: 'Perfume ' + id,
@@ -35,6 +37,41 @@ describe('HeroCarousel', () => {
   it('renders nothing without slides and has no controls for a single one', () => {
     expect(renderToStaticMarkup(<HeroCarousel slides={[]} />)).toBe('');
     expect(renderToStaticMarkup(<HeroCarousel slides={slides.slice(0, 1)} />)).not.toContain('Próximo destaque');
+  });
+
+  describe('with banners', () => {
+    const textBanner: Banner = {
+      id: 'texto',
+      desktopSrc: '/banners/d.jpg',
+      mobileSrc: '/banners/m.jpg',
+      alt: 'Foto',
+      href: 'https://wa.me/1',
+      external: true,
+      title: 'Compre no atacado',
+      ctaLabel: 'Falar',
+    };
+    const imageBanner: Banner = { id: 'imagem', desktopSrc: '/banners/d2.jpg', mobileSrc: '/banners/m2.jpg', alt: 'Promoção de inverno', href: '/perfumes' };
+    const withBanners = renderToStaticMarkup(
+      <HeroCarousel slides={[{ kind: 'banner', banner: textBanner }, { kind: 'banner', banner: imageBanner }, ...slides]} />,
+    );
+
+    it('draws the text and an external button over a decorative picture, with desktop and mobile sources', () => {
+      expect(withBanners).toContain('Compre no atacado');
+      expect(withBanners).toContain('href="https://wa.me/1"');
+      expect(withBanners).toContain('rel="noopener noreferrer"');
+      expect(withBanners).toContain('srcSet="/banners/d.jpg"');
+      expect(withBanners).toContain('src="/banners/m.jpg"');
+      expect(withBanners).toContain('alt=""');
+    });
+
+    it('turns an image-only banner into a link named by its alt text', () => {
+      expect(withBanners).toMatch(/<a [^>]*href="\/perfumes"[^>]*>\s*<picture>[\s\S]*?alt="Promoção de inverno"/);
+    });
+
+    it('counts banners and products as slides and loads only the first picture eagerly', () => {
+      expect(withBanners.match(/aria-roledescription="slide"/g)).toHaveLength(5);
+      expect(withBanners.match(/loading="eager"/g)).toHaveLength(1);
+    });
   });
 });
 

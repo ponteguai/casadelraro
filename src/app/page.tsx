@@ -6,8 +6,9 @@ import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { ProductCard } from '@/components/product-card';
 import { ScrollRow } from '@/components/scroll-row';
+import { BANNERS } from '@/lib/banners';
 import { BRAND, whatsappLink } from '@/lib/brand';
-import { loadHomeProducts } from '@/lib/home';
+import { loadHomeProducts, productSlideCount } from '@/lib/home';
 import { loadSiteBrands, showcaseBrands } from '@/lib/site-brands';
 import { formatBRL, type Product } from '@/lib/storefront';
 
@@ -22,6 +23,7 @@ export const revalidate = 300;
 
 function toSlide(product: Product): HeroSlide {
   return {
+    kind: 'product',
     id: product.id,
     href: '/produto/' + encodeURIComponent(product.id),
     name: product.name,
@@ -76,14 +78,15 @@ function TextHero() {
 }
 
 export default async function HomePage() {
-  const [siteBrands, { hero, featured }] = await Promise.all([loadSiteBrands(), loadHomeProducts()]);
+  const [siteBrands, { hero, featured }] = await Promise.all([loadSiteBrands(), loadHomeProducts(productSlideCount(BANNERS.length))]);
   const brands = showcaseBrands(siteBrands);
+  const slides: HeroSlide[] = [...BANNERS.map((banner): HeroSlide => ({ kind: 'banner', banner })), ...hero.map(toSlide)];
   return (
     <>
-      {hero.length > 0 ? (
+      {slides.length > 0 ? (
         <>
           <h1 className="sr-only">{BRAND.name}: perfumes importados no atacado e no varejo</h1>
-          <HeroCarousel slides={hero.map(toSlide)} />
+          <HeroCarousel slides={slides} />
         </>
       ) : (
         <TextHero />
