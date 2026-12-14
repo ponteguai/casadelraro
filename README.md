@@ -10,7 +10,7 @@ Domínio previsto: **casadelraro.com.br**.
 
 | Rota | Página |
 |---|---|
-| `/` | Hero, diferenciais, carrossel de marcas, busca (leva a `/perfumes?q=`), "A Casa", contatos |
+| `/` | Faixa de avisos (troca sozinha, com pausa), carrossel de destaques feito com os primeiros produtos da loja (na ordem escolhida no painel, só os que têm foto; sem produtos, o hero de texto), diferenciais, "Em destaque" (linha de produtos com os seguintes), carrossel de marcas, atacado no WhatsApp, "A Casa", contatos |
 | `/perfumes` | Catálogo completo com busca (`?q=`, mantida na URL) e paginação de 24 em 24 |
 | `/marcas` | Todas as marcas |
 | `/marcas/[marca]` | Perfumes de uma marca (estática, com título e descrição próprios para SEO) |

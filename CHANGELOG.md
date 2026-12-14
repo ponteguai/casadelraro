@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-14
+
+### Changed
+
+- **Home redesigned to create desire** (the identity stays gold and ivory, with Cormorant and Montserrat): the page now
+  opens with a full-width **carousel of highlighted products** (big photo, brand, name, price and "Comprar agora"),
+  built from the store's first products with a photo (the API lists them in the order the owner chose in the
+  dashboard); without products it falls back to the previous text hero. Native scroll-snap (swipe and keyboard work),
+  previous/next buttons, dots and a pause button; autoplay stops on hover, focus, a hidden tab and for people who
+  prefer reduced motion.
+- **"Em destaque" row** with the next products in the owner's order, as scrollable cards with quick add; the home search
+  card is replaced by a **wholesale banner** with a WhatsApp button (the search moved to the header).
+- **Announcement bar** above the header with short store messages (shipping to all of Brazil, years of tradition,
+  wholesale on WhatsApp): rotates, pauses on hover/focus or with its button, and shows every message at once with
+  reduced motion.
+- **Product card** swaps to the product's second photo on hover.
+- **Header**: a search field (from 1536 px) or a search icon (below that), the logo no longer wraps, and the links
+  are tiered by width so the cart is never pushed off-screen (Marcas and Perfumes from `md`, Meu pedido from `md`,
+  Contato from `xl`, A Casa from `2xl`).
+
+### Fixed
+
+- A hidden screen-reader label inside the scrolling rows no longer widens the page horizontally.
+
 ## [0.7.1] - 2026-12-14
 
 ### Removed

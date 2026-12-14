@@ -10,7 +10,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-sand/80 bg-white/70 shadow-[0_1px_0_rgba(23,19,14,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(125,93,34,0.45)]">
       <Link href={href} prefetch={false} className="block" tabIndex={-1} aria-hidden="true">
-        <ProductImage src={product.imageUrls[0]} alt={product.name} priority={priority} />
+        <ProductImage src={product.imageUrls[0]} hoverSrc={product.imageUrls[1]} alt={product.name} priority={priority} />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         {product.brand && (
