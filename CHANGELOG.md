@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-14
+
+### Removed
+
+- **Physical store address**: the store has no physical address for now, so it is gone from the site. The footer's
+  "Loja física" column (Galeria Jebai Center, Ciudad del Este, Paraguai) becomes "Entrega" with only "Enviamos para
+  todo o Brasil", and the "A Casa" text no longer invites people to visit the store. `BRAND.address`, `BRAND.city`,
+  `BRAND.region` and `BRAND.country` are removed from `src/lib/brand.ts`. The checkout still offers "Retirar na loja".
+
 ## [0.7.0] - 2026-12-11
 
 ### Changed

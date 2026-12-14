@@ -1,6 +1,6 @@
 # Casa del Raro — Copilot instructions
 
-`casadelraro` is the online store of **Casa del Raro** (imported perfumes, wholesale and retail, Galeria Jebai Center,
+`casadelraro` is the online store of **Casa del Raro** (imported perfumes, wholesale and retail,
 Paraguay), served at `casadelraro.com.br`. Next.js 16 App Router, React 19, Tailwind 4, strict TypeScript, vitest. It is a
 **client of the Ponteguai public API** (`/v1/public/*`, store slug `casadelraro`): the API is the source of truth for
 products, prices and orders, and this project never changes it. The integration follows the guide served by
@@ -13,7 +13,7 @@ Read the [README](../README.md) before larger changes.
 | What it does | Where it goes |
 |---|---|
 | Typed API client, cart storage helpers, BRL formatting | `src/lib/storefront.ts` |
-| Brand facts (address, WhatsApp, texts from the Instagram profile) | `src/lib/brand.ts` |
+| Brand facts (WhatsApp, Instagram, texts; no physical address) | `src/lib/brand.ts` |
 | Checkout form validation and payload | `src/lib/checkout-form.ts` |
 | Cart state (`useSyncExternalStore` over localStorage) | `src/lib/cart-store.ts` |
 | Pages | `src/app/` (`/`, `/perfumes`, `/marcas`, `/marcas/[slug]`, `/produto/[id]`, `/carrinho`, `/pedido`, `/pedido/[token]`) |

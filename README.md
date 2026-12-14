@@ -1,6 +1,6 @@
 # Casa del Raro: loja online
 
-Loja da **Casa del Raro** (perfumes importados, atacado e varejo, Galeria Jebai Center, Paraguai), feita em Next.js e
+Loja da **Casa del Raro** (perfumes importados, atacado e varejo, Paraguai), feita em Next.js e
 integrada à **API pública da Ponteguai**. O visual segue o Instagram [@casadelraro](https://www.instagram.com/casadelraro/):
 mármore claro, dourado metálico, tipografia serifada e o ornamento de diamante dos posts.
 
@@ -70,7 +70,7 @@ merge cria a tag `vX.Y.Z` e a release no GitHub.
    com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
    no código resolve. `localhost` já é liberado para desenvolvimento.
 
-Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
+Os dados da marca (WhatsApp, Instagram, textos; ainda não há endereço físico) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
 (facetas, atualizadas a cada 5 minutos): `BRANDS` é só a lista curada, que define a ordem e o estilo tipográfico das
 marcas conhecidas. Uma marca nova cadastrada no painel aparece sozinha no carrossel, em `/marcas` e ganha a página
 `/marcas/<slug>`; uma marca curada sem produtos fica oculta.

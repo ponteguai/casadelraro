@@ -122,8 +122,7 @@ export default async function HomePage() {
           <Ornament className="mt-6" />
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-soft">
             Há mais de {BRAND.yearsOfTradition} anos a {BRAND.name} reúne perfumes importados no Paraguai, atendendo clientes no
-            atacado e no varejo. Visite nossa loja na {BRAND.address} ou compre pelo site e receba em casa, em qualquer lugar do
-            Brasil.
+            atacado e no varejo. Compre pelo site e receba em casa, em qualquer lugar do Brasil.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
