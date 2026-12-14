@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BANNERS, bannersFromApi, hasText, pickBanners } from './banners';
 import type { ApiBanner } from './storefront';
 
@@ -39,6 +39,15 @@ describe('banners from the API', () => {
     ]);
     expect(kept.map((banner) => banner.id)).toEqual(['banner-cccc', 'banner-dddd']);
     expect(kept.every((banner) => banner.href === undefined && banner.ctaLabel === undefined)).toBe(true);
+  });
+
+  it('accepts plain http pictures only from the local API while developing', () => {
+    const local = api({ imageUrl: 'http://localhost:3001/v1/dev-uploads/a.jpg' });
+    expect(bannersFromApi([local])).toHaveLength(1);
+    expect(bannersFromApi([api({ imageUrl: 'http://cdn.exemplo.com/a.jpg' })])).toHaveLength(0);
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(bannersFromApi([local])).toHaveLength(0);
+    vi.unstubAllEnvs();
   });
 
   it('uses the API list when the profile has the field (even empty) and the repository list only when it does not', () => {

@@ -82,11 +82,16 @@ export function hasText(banner: Banner): boolean {
 
 const INTERNAL_PATH_RE = /^\/(?!\/)[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#[\]]*$/;
 
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 function httpsUrl(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+    if (url.username || url.password) return null;
+    if (url.protocol === 'https:') return url.href;
+    // The local API serves uploaded pictures over plain http: only while developing
+    return process.env.NODE_ENV !== 'production' && url.protocol === 'http:' && LOOPBACK.has(url.hostname) ? url.href : null;
   } catch {
     return null;
   }
