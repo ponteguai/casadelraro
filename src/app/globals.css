@@ -13,6 +13,19 @@
 
   --font-display: var(--font-cormorant), 'Times New Roman', serif;
   --font-sans: var(--font-montserrat), system-ui, sans-serif;
+
+  --animate-fade-in: fade-in 0.6s ease both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
@@ -70,6 +83,14 @@
 @utility gold-rule {
   height: 1px;
   background-image: linear-gradient(90deg, transparent, #b08a3e 20%, #e8cf8a 50%, #b08a3e 80%, transparent);
+}
+
+/* Horizontal scrollers (carousels) that keep working by touch, wheel and keyboard without the scrollbar chrome. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes shimmer {

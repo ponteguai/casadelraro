@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Montserrat } from 'next/font/google';
+import { AnnouncementBar, type Announcement } from '@/components/announcement-bar';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { StoreProvider, TestModeBanner } from '@/components/store-provider';
-import { BRAND } from '@/lib/brand';
+import { BRAND, whatsappLink } from '@/lib/brand';
 import './globals.css';
+
+const ANNOUNCEMENTS: Announcement[] = [
+  { text: 'Enviamos para todo o Brasil' },
+  { text: `+${BRAND.yearsOfTradition} anos de tradição em perfumes importados` },
+  { text: 'Atacado? Fale com a Casa no WhatsApp', href: whatsappLink('Olá! Vim pelo site da Casa del Raro e quero saber sobre compras no atacado.') },
+];
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -54,6 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <StoreProvider>
           <TestModeBanner />
+          <AnnouncementBar items={ANNOUNCEMENTS} />
           <Header />
           <main id="conteudo" className="flex-1">
             {children}

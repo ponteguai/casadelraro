@@ -1,6 +1,6 @@
 # Casa del Raro: loja online
 
-Loja da **Casa del Raro** (perfumes importados, atacado e varejo, Galeria Jebai Center, Paraguai), feita em Next.js e
+Loja da **Casa del Raro** (perfumes importados, atacado e varejo, Paraguai), feita em Next.js e
 integrada à **API pública da Ponteguai**. O visual segue o Instagram [@casadelraro](https://www.instagram.com/casadelraro/):
 mármore claro, dourado metálico, tipografia serifada e o ornamento de diamante dos posts.
 
@@ -10,7 +10,7 @@ Domínio previsto: **casadelraro.com.br**.
 
 | Rota | Página |
 |---|---|
-| `/` | Hero, diferenciais, carrossel de marcas, busca (leva a `/perfumes?q=`), "A Casa", contatos |
+| `/` | Faixa de avisos (troca sozinha, com pausa), carrossel de destaques feito com os primeiros produtos da loja (na ordem escolhida no painel, só os que têm foto; sem produtos, o hero de texto), diferenciais, "Em destaque" (linha de produtos com os seguintes), carrossel de marcas, atacado no WhatsApp, "A Casa", contatos |
 | `/perfumes` | Catálogo completo com busca (`?q=`, mantida na URL) e paginação de 24 em 24 |
 | `/marcas` | Todas as marcas |
 | `/marcas/[marca]` | Perfumes de uma marca (estática, com título e descrição próprios para SEO) |
@@ -70,7 +70,7 @@ merge cria a tag `vX.Y.Z` e a release no GitHub.
    com a URL de preview (`*.vercel.app`) enquanto ela estiver em uso. Sem isso o catálogo não carrega, e nenhuma mudança
    no código resolve. `localhost` já é liberado para desenvolvimento.
 
-Os dados da marca (endereço, WhatsApp, textos) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
+Os dados da marca (WhatsApp, Instagram, textos; ainda não há endereço físico) ficam em [brand.ts](src/lib/brand.ts). As **marcas vêm da API**
 (facetas, atualizadas a cada 5 minutos): `BRANDS` é só a lista curada, que define a ordem e o estilo tipográfico das
 marcas conhecidas. Uma marca nova cadastrada no painel aparece sozinha no carrossel, em `/marcas` e ganha a página
 `/marcas/<slug>`; uma marca curada sem produtos fica oculta.
