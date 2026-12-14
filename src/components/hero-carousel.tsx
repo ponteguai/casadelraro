@@ -89,54 +89,60 @@ function BannerPicture({ banner, first, decorative }: { banner: Banner; first: b
 function BannerSlideView({ banner, active, first }: { banner: Banner; active: boolean; first: boolean }) {
   const external = banner.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   const frame = 'relative block min-h-[32rem] w-full overflow-hidden md:min-h-[30rem] lg:min-h-[34rem]';
-
-  // The picture carries its own text: the whole banner is the link, named by the alt text
-  if (!hasText(banner)) {
-    return (
-      <Link href={banner.href} prefetch={false} tabIndex={active ? undefined : -1} className={frame} {...external}>
-        <BannerPicture banner={banner} first={first} decorative={false} />
-      </Link>
-    );
-  }
+  const text = hasText(banner);
+  // A picture that carries its own text, or a link without a button, makes the whole banner the link
+  const wholeIsLink = banner.href !== undefined && (!text || !banner.ctaLabel);
 
   const light = banner.tone === 'light';
   const left = banner.position === 'left';
-  return (
-    <div className={frame}>
-      <BannerPicture banner={banner} first={first} decorative />
-      <div
-        aria-hidden="true"
-        className={
-          'absolute inset-0 bg-gradient-to-t ' +
-          (light ? 'from-ivory/95 via-ivory/60 to-transparent ' : 'from-ink/90 via-ink/50 to-transparent ') +
-          (left ? 'md:bg-gradient-to-r ' : 'md:bg-gradient-to-l ') +
-          (light ? 'md:from-ivory/90 md:via-ivory/45 md:to-transparent' : 'md:from-ink/85 md:via-ink/40 md:to-transparent')
-        }
-      />
-      <div className="relative mx-auto flex min-h-[inherit] max-w-6xl items-end px-4 pb-14 pt-10 sm:px-6 md:items-center md:pb-10">
-        <div className={'w-full text-center md:w-5/12 md:max-w-sm ' + (left ? 'md:mr-auto md:text-left' : 'md:ml-auto md:text-left') + (light ? ' text-ink' : ' text-ivory')}>
-          {banner.eyebrow && (
-            <p className={'text-[11px] font-semibold uppercase tracking-[0.45em] ' + (light ? 'text-gold-dark' : 'text-gold-light')}>{banner.eyebrow}</p>
-          )}
-          <h2 className="mt-3 font-display text-4xl font-medium leading-[1.05] sm:text-5xl md:text-4xl lg:text-5xl">{banner.title}</h2>
-          {banner.text && <p className={'mt-4 text-sm leading-relaxed sm:text-base ' + (light ? 'text-ink-soft' : 'text-sand')}>{banner.text}</p>}
-          {banner.ctaLabel && (
-            <Link
-              href={banner.href}
-              prefetch={false}
-              tabIndex={active ? undefined : -1}
-              className={
-                'mt-7 inline-flex h-13 items-center rounded-full px-9 text-xs font-semibold uppercase tracking-[0.25em] transition hover:brightness-110 ' +
-                (light ? 'bg-ink text-ivory hover:bg-gold-dark' : 'bg-gold-gradient text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)]')
-              }
-              {...external}
-            >
-              {banner.ctaLabel}
-            </Link>
-          )}
-        </div>
-      </div>
-    </div>
+  const content = (
+    <>
+      <BannerPicture banner={banner} first={first} decorative={text} />
+      {text && (
+        <>
+          <div
+            aria-hidden="true"
+            className={
+              'absolute inset-0 bg-gradient-to-t ' +
+              (light ? 'from-ivory/95 via-ivory/60 to-transparent ' : 'from-ink/90 via-ink/50 to-transparent ') +
+              (left ? 'md:bg-gradient-to-r ' : 'md:bg-gradient-to-l ') +
+              (light ? 'md:from-ivory/90 md:via-ivory/45 md:to-transparent' : 'md:from-ink/85 md:via-ink/40 md:to-transparent')
+            }
+          />
+          <div className="relative mx-auto flex min-h-[inherit] max-w-6xl items-end px-4 pb-14 pt-10 sm:px-6 md:items-center md:pb-10">
+            <div className={'w-full text-center md:w-5/12 md:max-w-sm ' + (left ? 'md:mr-auto md:text-left' : 'md:ml-auto md:text-left') + (light ? ' text-ink' : ' text-ivory')}>
+              {banner.eyebrow && (
+                <p className={'text-[11px] font-semibold uppercase tracking-[0.45em] ' + (light ? 'text-gold-dark' : 'text-gold-light')}>{banner.eyebrow}</p>
+              )}
+              <h2 className="mt-3 font-display text-4xl font-medium leading-[1.05] sm:text-5xl md:text-4xl lg:text-5xl">{banner.title}</h2>
+              {banner.text && <p className={'mt-4 text-sm leading-relaxed sm:text-base ' + (light ? 'text-ink-soft' : 'text-sand')}>{banner.text}</p>}
+              {banner.ctaLabel && banner.href && !wholeIsLink && (
+                <Link
+                  href={banner.href}
+                  prefetch={false}
+                  tabIndex={active ? undefined : -1}
+                  className={
+                    'mt-7 inline-flex h-13 items-center rounded-full px-9 text-xs font-semibold uppercase tracking-[0.25em] transition hover:brightness-110 ' +
+                    (light ? 'bg-ink text-ivory hover:bg-gold-dark' : 'bg-gold-gradient text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)]')
+                  }
+                  {...external}
+                >
+                  {banner.ctaLabel}
+                </Link>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  );
+
+  return wholeIsLink && banner.href ? (
+    <Link href={banner.href} prefetch={false} tabIndex={active ? undefined : -1} className={frame} {...external}>
+      {content}
+    </Link>
+  ) : (
+    <div className={frame}>{content}</div>
   );
 }
 

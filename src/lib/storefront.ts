@@ -20,6 +20,23 @@ export interface StoreProfile {
   /** The store has a payment gateway. False: orders are reviewed and the store arranges the payment. Missing before API 0.3.0. */
   onlinePayments?: boolean;
   theme: unknown;
+  /** Home banners showing now, in order. Missing before API 0.6.0. */
+  banners?: ApiBanner[];
+}
+
+/** A home banner as the public API returns it (the owner edits them in the Ponteguai dashboard). */
+export interface ApiBanner {
+  id: string;
+  imageUrl: string;
+  mobileImageUrl: string | null;
+  alt: string;
+  title: string | null;
+  text: string | null;
+  ctaLabel: string | null;
+  /** An https address, or a page of the store such as `/perfumes`; null: not clickable. */
+  link: string | null;
+  tone: 'dark' | 'light';
+  position: 'left' | 'right';
 }
 
 export interface Product {

@@ -6,9 +6,8 @@ import { Monogram } from '@/components/monogram';
 import { Ornament } from '@/components/ornament';
 import { ProductCard } from '@/components/product-card';
 import { ScrollRow } from '@/components/scroll-row';
-import { BANNERS } from '@/lib/banners';
 import { BRAND, whatsappLink } from '@/lib/brand';
-import { loadHomeProducts, productSlideCount } from '@/lib/home';
+import { loadBanners, loadHomeProducts, productSlideCount } from '@/lib/home';
 import { loadSiteBrands, showcaseBrands } from '@/lib/site-brands';
 import { formatBRL, type Product } from '@/lib/storefront';
 
@@ -78,9 +77,11 @@ function TextHero() {
 }
 
 export default async function HomePage() {
-  const [siteBrands, { hero, featured }] = await Promise.all([loadSiteBrands(), loadHomeProducts(productSlideCount(BANNERS.length))]);
+  // The number of banners decides how many product slides fit next to them
+  const banners = await loadBanners();
+  const [siteBrands, { hero, featured }] = await Promise.all([loadSiteBrands(), loadHomeProducts(productSlideCount(banners.length))]);
   const brands = showcaseBrands(siteBrands);
-  const slides: HeroSlide[] = [...BANNERS.map((banner): HeroSlide => ({ kind: 'banner', banner })), ...hero.map(toSlide)];
+  const slides: HeroSlide[] = [...banners.map((banner): HeroSlide => ({ kind: 'banner', banner })), ...hero.map(toSlide)];
   return (
     <>
       {slides.length > 0 ? (

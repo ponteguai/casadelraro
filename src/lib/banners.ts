@@ -1,13 +1,15 @@
 import { whatsappLink } from './brand';
+import type { ApiBanner, StoreProfile } from './storefront';
 
 /**
- * Banners of the home hero, shown before the product slides. To change them, replace the pictures in `public/banners`
- * and edit this list (no other code needs to change). A banner can be:
- *  - a picture with text on top (give `title`, and usually `text` and `ctaLabel`): the page draws the text and the button;
- *  - a picture that already carries its text (leave `title` out): the whole banner is the link, and `alt` must say what the
+ * Banners of the home hero, shown before the product slides. They are edited in the Ponteguai dashboard (store ›
+ * Aparência › Banners da página inicial) and arrive with the store profile. The list below is only the fallback, used
+ * while the API does not send banners yet (versions before 0.6.0) or cannot be reached. A banner can be:
+ *  - a picture with text on top (it has a `title`, and usually `text` and `ctaLabel`): the page draws the text and the button;
+ *  - a picture that already carries its text (no `title`): the whole banner is the link, and `alt` must say what the
  *    picture says.
  *
- * The pictures below are free-licence photos (Unsplash) used as placeholders; replace them with the store's own campaign art.
+ * The fallback pictures are free-licence photos (Unsplash) in `public/banners`, used as placeholders.
  */
 export interface Banner {
   id: string;
@@ -17,7 +19,8 @@ export interface Banner {
   mobileSrc: string;
   /** Describes the picture; it is the link's name when the banner has no `title`. */
   alt: string;
-  href: string;
+  /** An https address or a page of this site; without it the banner is not clickable. */
+  href?: string;
   /** Opens in a new tab (WhatsApp, Instagram...). */
   external?: boolean;
   /** CSS object-position: which part of the picture stays visible when the banner crops it. Default centre. */
@@ -75,4 +78,49 @@ export const BANNERS: readonly Banner[] = [
 /** A banner that draws its own text and button (as opposed to a picture that already carries its text). */
 export function hasText(banner: Banner): boolean {
   return Boolean(banner.title);
+}
+
+const INTERNAL_PATH_RE = /^\/(?!\/)[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#[\]]*$/;
+
+function httpsUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The banners of the API profile as the hero shows them. Unusable ones (no https picture, no description) are dropped. */
+export function bannersFromApi(items: readonly ApiBanner[]): Banner[] {
+  const banners: Banner[] = [];
+  for (const item of items) {
+    const desktopSrc = httpsUrl(item?.imageUrl);
+    const alt = typeof item?.alt === 'string' ? item.alt.trim() : '';
+    if (!desktopSrc || !alt) continue;
+    const link = typeof item.link === 'string' ? item.link : '';
+    const internal = link.startsWith('/') && INTERNAL_PATH_RE.test(link);
+    const external = httpsUrl(link);
+    banners.push({
+      id: item.id,
+      desktopSrc,
+      mobileSrc: httpsUrl(item.mobileImageUrl) ?? desktopSrc,
+      alt,
+      href: internal ? link : (external ?? undefined),
+      external: internal ? false : external !== null,
+      tone: item.tone === 'light' ? 'light' : 'dark',
+      position: item.position === 'left' ? 'left' : 'right',
+      title: item.title?.trim() || undefined,
+      text: item.text?.trim() || undefined,
+      // A button needs somewhere to go
+      ctaLabel: internal || external ? item.ctaLabel?.trim() || undefined : undefined,
+    });
+  }
+  return banners.slice(0, 6);
+}
+
+/** What the home shows: the profile's banners when the API sends the field (even none), the fallback list otherwise. */
+export function pickBanners(profile: Pick<StoreProfile, 'banners'> | null): readonly Banner[] {
+  return profile && Array.isArray(profile.banners) ? bannersFromApi(profile.banners) : BANNERS;
 }

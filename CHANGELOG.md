@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-14
+
+Needs API 0.6.0 for the banners to come from the dashboard; older APIs keep the fallback below.
+
+### Changed
+
+- **The home banners now come from the Ponteguai dashboard** (store › Aparência › Banners da página inicial): the owner uploads the pictures, writes the texts, picks what a click does (nothing, a page of this site or an external address such as WhatsApp) and can switch a banner off or schedule when it starts and ends. The store reads them with the store profile (`banners`, only the ones showing now, in order), cached for 5 minutes. A banner with a link and no button label is a link as a whole; a banner with no link is a plain picture.
+- The list in `src/lib/banners.ts` and the pictures in `public/banners` are only the **fallback**: used while the API does not send the field (versions before 0.6.0) or cannot be reached. Once the API sends it, even an empty list wins, so the owner decides.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added

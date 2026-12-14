@@ -72,6 +72,15 @@ describe('HeroCarousel', () => {
       expect(withBanners.match(/aria-roledescription="slide"/g)).toHaveLength(5);
       expect(withBanners.match(/loading="eager"/g)).toHaveLength(1);
     });
+
+    it('makes the whole banner the link when it has text and a link but no button, and a plain picture without a link', () => {
+      const whole = renderToStaticMarkup(<HeroCarousel slides={[{ kind: 'banner', banner: { ...textBanner, ctaLabel: undefined, href: '/perfumes', external: false } }]} />);
+      expect(whole).toMatch(/<a [^>]*href="\/perfumes"[^>]*>[\s\S]*Compre no atacado/);
+      expect(whole.match(/<a /g)).toHaveLength(1);
+      const plain = renderToStaticMarkup(<HeroCarousel slides={[{ kind: 'banner', banner: { ...imageBanner, href: undefined } }]} />);
+      expect(plain).not.toContain('<a ');
+      expect(plain).toContain('alt="Promoção de inverno"');
+    });
   });
 });
 
