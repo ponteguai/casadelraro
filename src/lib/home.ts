@@ -2,7 +2,15 @@ import { listProductsPage, type Product } from './storefront';
 
 export const HOME_REVALIDATE_SECONDS = 300;
 export const HERO_SLIDES = 5;
+/** Most slides the hero shows (banners + products), so the carousel stays quick to go through. */
+export const HERO_MAX_SLIDES = 6;
+const HERO_MIN_PRODUCTS = 2;
 const HOME_PRODUCTS = 14;
+
+/** Product slides that fit next to the banners: the banners come first, but a few products always stay. */
+export function productSlideCount(bannerCount: number): number {
+  return Math.min(HERO_SLIDES, Math.max(HERO_MIN_PRODUCTS, HERO_MAX_SLIDES - Math.max(0, bannerCount)));
+}
 
 export interface HomeProducts {
   /** Products shown as hero slides: they need a photo. */
@@ -22,10 +30,10 @@ export function splitHomeProducts(products: readonly Product[], heroSlides = HER
 }
 
 /** Server side; an unreachable API leaves the home with its text hero and brands instead of failing the page. */
-export async function loadHomeProducts(): Promise<HomeProducts> {
+export async function loadHomeProducts(heroSlides = HERO_SLIDES): Promise<HomeProducts> {
   try {
     const page = await listProductsPage({ limit: HOME_PRODUCTS }, { next: { revalidate: HOME_REVALIDATE_SECONDS } });
-    return splitHomeProducts(page.items);
+    return splitHomeProducts(page.items, heroSlides);
   } catch {
     return { hero: [], featured: [] };
   }

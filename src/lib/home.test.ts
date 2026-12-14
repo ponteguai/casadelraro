@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitHomeProducts } from './home';
+import { productSlideCount, splitHomeProducts } from './home';
 import type { Product } from './storefront';
 
 const product = (id: string, images: string[] = ['https://img.test/' + id + '.jpg']): Product => ({
@@ -24,5 +24,14 @@ describe('splitHomeProducts', () => {
     const { hero, featured } = splitHomeProducts([product('a'), product('b')]);
     expect([...hero, ...featured].map((item) => item.id).sort()).toEqual(['a', 'b']);
     expect(splitHomeProducts([])).toEqual({ hero: [], featured: [] });
+  });
+});
+
+describe('productSlideCount', () => {
+  it('leaves room for the banners but always keeps a couple of products', () => {
+    expect(productSlideCount(0)).toBe(5);
+    expect(productSlideCount(3)).toBe(3);
+    expect(productSlideCount(5)).toBe(2);
+    expect(productSlideCount(12)).toBe(2);
   });
 });
