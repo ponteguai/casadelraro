@@ -20,6 +20,23 @@ export interface StoreProfile {
   /** The store has a payment gateway. False: orders are reviewed and the store arranges the payment. Missing before API 0.3.0. */
   onlinePayments?: boolean;
   theme: unknown;
+  /** Home banners showing now, in order. Missing before API 0.6.0. */
+  banners?: ApiBanner[];
+}
+
+/** A home banner as the public API returns it (the owner edits them in the Ponteguai dashboard). */
+export interface ApiBanner {
+  id: string;
+  imageUrl: string;
+  mobileImageUrl: string | null;
+  alt: string;
+  title: string | null;
+  text: string | null;
+  ctaLabel: string | null;
+  /** An https address, or a page of the store such as `/perfumes`; null: not clickable. */
+  link: string | null;
+  tone: 'dark' | 'light';
+  position: 'left' | 'right';
 }
 
 export interface Product {
@@ -305,6 +322,48 @@ export function createPaymentLink(token: string): Promise<{ checkoutUrl: string 
     method: 'POST',
     body: {},
   });
+}
+
+/** Who the buyer rates and what they already said. `canReview` is false until something was delivered. Needs API 0.6.0 or later. */
+export interface ReviewForm {
+  store: { name: string; slug: string };
+  reference: string;
+  canReview: boolean;
+  review: { rating: number; comment: string | null; updatedAt: string } | null;
+}
+
+export interface ReviewInput {
+  /** Stars, a whole number from 1 to 5. */
+  rating: number;
+  comment: string | null;
+}
+
+/** From the tracking token. 404 on an API that does not have reviews yet. */
+export function getOrderReview(token: string, signal?: AbortSignal): Promise<ReviewForm> {
+  return request<ReviewForm>('/v1/public/orders/' + encodeURIComponent(token) + '/review', { signal });
+}
+
+/** Rates the order (or replaces the earlier review). 422: not delivered yet. */
+export function rateOrder(token: string, input: ReviewInput): Promise<ReviewForm> {
+  return request<ReviewForm>('/v1/public/orders/' + encodeURIComponent(token) + '/review', { method: 'POST', body: input });
+}
+
+/** The same, from the code of the review link the store sends after delivery (`/avaliar/<code>`). */
+export function getReviewByCode(code: string, signal?: AbortSignal): Promise<ReviewForm> {
+  return request<ReviewForm>('/v1/public/reviews/' + encodeURIComponent(code), { signal });
+}
+
+export function rateByCode(code: string, input: ReviewInput): Promise<ReviewForm> {
+  return request<ReviewForm>('/v1/public/reviews/' + encodeURIComponent(code), { method: 'POST', body: input });
+}
+
+/** Buyer-facing text for a failed rating. */
+export function reviewErrorMessage(error: unknown): string {
+  if (error instanceof StorefrontError) {
+    if (error.status === 422) return 'Você poderá avaliar o pedido depois que ele for entregue.';
+    if (error.status === 400) return 'Escolha de 1 a 5 estrelas. O comentário pode ter até 1000 caracteres.';
+  }
+  return errorMessage(error);
 }
 
 /** What a CEP tells about an address (the buyer still types the number). */

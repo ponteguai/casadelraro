@@ -10,14 +10,15 @@ Domínio previsto: **casadelraro.com.br**.
 
 | Rota | Página |
 |---|---|
-| `/` | Faixa de avisos (troca sozinha, com pausa), carrossel de destaques (primeiro os banners de `src/lib/banners.ts`, depois os primeiros produtos da loja na ordem escolhida no painel, só os que têm foto; sem nada disso, o hero de texto), diferenciais, "Em destaque" (linha de produtos com os seguintes), carrossel de marcas, atacado no WhatsApp, "A Casa", contatos |
+| `/` | Faixa de avisos (troca sozinha, com pausa), carrossel de destaques (primeiro os banners cadastrados no painel, depois os primeiros produtos da loja na ordem escolhida no painel, só os que têm foto; sem nada disso, o hero de texto), diferenciais, "Em destaque" (linha de produtos com os seguintes), carrossel de marcas, atacado no WhatsApp, "A Casa", contatos |
 | `/perfumes` | Catálogo completo com busca (`?q=`, mantida na URL) e paginação de 24 em 24 |
 | `/marcas` | Todas as marcas |
 | `/marcas/[marca]` | Perfumes de uma marca (estática, com título e descrição próprios para SEO) |
 | `/produto/[id]` | Detalhe do perfume (SEO + JSON-LD gerados no servidor, com cache de 30 s) |
 | `/carrinho` | Carrinho com preço calculado pelo servidor (`quote`) e checkout (entrega ou retirada) |
 | `/pedido` | Abre o último pedido feito neste dispositivo |
-| `/pedido/[token]` | Acompanhamento: status, pagamento, reembolso, envios com rastreio e histórico |
+| `/pedido/[token]` | Acompanhamento: status, pagamento, reembolso, envios com rastreio, avaliação após a entrega e histórico |
+| `/avaliar/[code]` | Avaliação do pedido (1 a 5 estrelas e comentário), aberta pelo link enviado após a entrega |
 
 A integração segue o guia do MCP da Ponteguai (`mcp.ponteguai.com.br`):
 
@@ -39,17 +40,13 @@ A integração segue o guia do MCP da Ponteguai (`mcp.ponteguai.com.br`):
 
 ### Banners da home
 
-Os banners ficam no repositório (a Ponteguai ainda não guarda banner por loja): as imagens em `public/banners` e a lista
-em `src/lib/banners.ts`. Para trocar, substitua os arquivos e ajuste a lista; nenhum outro código muda.
+Os banners são cadastrados no painel da Ponteguai: **Lojas › Casa del Raro › Aparência › Banners da página inicial**. Lá o dono envia as imagens, escreve título, texto e botão, escolhe o que o clique faz (nada, uma página deste site como `/perfumes`, ou um endereço externo como o WhatsApp), liga e desliga cada banner e define quando ele começa e termina. A loja lê os que estão no ar junto com o perfil da loja (cache de 5 minutos), antes dos produtos em destaque.
 
-- Cada banner tem duas imagens: `desktopSrc` (cerca de 1920 px de largura, de 768 px para cima) e `mobileSrc` (900 x 1125,
-  abaixo de 768 px; o texto fica na parte de baixo).
-- **Imagem com texto desenhado pela página:** informe `title` (e `text`, `ctaLabel`, `tone`, `position`). Deixe livre o lado
-  oposto ao do `position` para o texto não cobrir o produto.
-- **Imagem que já traz o texto (arte da campanha):** não informe `title`; o banner inteiro vira link e `alt` deve dizer o
-  que a imagem diz.
-- Os banners vêm antes dos produtos no carrossel (máximo de 6 slides; sobram pelo menos 2 para produtos).
-- As três imagens atuais são fotos de licença livre (Unsplash), só de teste.
+- Cada banner tem duas imagens: a grande (cerca de 1920 px de largura, de 768 px para cima) e a de celular (900 x 1125, abaixo de 768 px; o texto fica embaixo; opcional).
+- **Imagem com texto desenhado pela página:** informe o título (e texto, botão, cores). Deixe livre o lado oposto ao do texto para não cobrir o produto.
+- **Imagem que já traz o texto (arte da campanha):** deixe o título em branco; o banner inteiro vira link e a descrição deve dizer o que a imagem diz.
+- O carrossel tem no máximo 6 slides (banners primeiro; sobram pelo menos 2 para produtos).
+- **Reserva:** a lista em `src/lib/banners.ts` e as imagens de `public/banners` (fotos de licença livre, só de teste) só aparecem enquanto a API não envia o campo (versões anteriores à 0.6.0) ou não responde. Com a API nova, vale o que está no painel, mesmo vazio.
 
 ## Rodar
 

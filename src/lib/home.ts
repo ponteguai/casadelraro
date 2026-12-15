@@ -1,4 +1,5 @@
-import { listProductsPage, type Product } from './storefront';
+import { pickBanners, type Banner } from './banners';
+import { getStore, listProductsPage, type Product } from './storefront';
 
 export const HOME_REVALIDATE_SECONDS = 300;
 export const HERO_SLIDES = 5;
@@ -27,6 +28,15 @@ export function splitHomeProducts(products: readonly Product[], heroSlides = HER
   const hero = products.filter((product) => product.imageUrls.length > 0).slice(0, heroSlides);
   const inHero = new Set(hero.map((product) => product.id));
   return { hero, featured: products.filter((product) => !inHero.has(product.id)) };
+}
+
+/** Server side; without the profile (API unreachable) the home falls back to the banners kept in the repository. */
+export async function loadBanners(): Promise<readonly Banner[]> {
+  try {
+    return pickBanners(await getStore({ next: { revalidate: HOME_REVALIDATE_SECONDS } }));
+  } catch {
+    return pickBanners(null);
+  }
 }
 
 /** Server side; an unreachable API leaves the home with its text hero and brands instead of failing the page. */
