@@ -8,17 +8,21 @@ import {
   errorMessage,
   formatBRL,
   getOrder,
+  getOrderReview,
   isAbortError,
   isSafeRedirect,
+  rateOrder,
   rememberOrderToken,
   type OrderStatus,
   type PublicOrder,
+  type ReviewForm as ReviewFormData,
   type Shipment,
   type ShipmentStatus,
 } from '@/lib/storefront';
 import { whatsappLink } from '@/lib/brand';
 import { orderStatusLabel, paymentFlow } from '@/lib/payment-flow';
 import { Ornament } from './ornament';
+import { ReviewForm } from './review-form';
 
 const SHIPMENT_STATUS: Record<ShipmentStatus, string> = {
   pending: 'Aguardando envio',
@@ -70,6 +74,18 @@ export function OrderView({
   const [refreshedAt, setRefreshedAt] = useState(0);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [reviewForm, setReviewForm] = useState<ReviewFormData | null>(null);
+  // The review is an extra (and needs API 0.6.0): the page works without it, and it is read again when a shipment changes
+  const shipmentsKey = state.status === 'ready' ? state.order.shipments.map((shipment) => shipment.status).join(',') : null;
+
+  useEffect(() => {
+    if (shipmentsKey === null) return;
+    const controller = new AbortController();
+    getOrderReview(token, controller.signal)
+      .then(setReviewForm)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [token, shipmentsKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -259,6 +275,15 @@ export function OrderView({
               <ShipmentCard key={index} shipment={shipment} index={index} total={order.shipments.length} />
             ))}
           </ul>
+        </section>
+      )}
+
+      {reviewForm && (reviewForm.canReview || reviewForm.review) && (
+        <section aria-labelledby="avaliacao-title" className="mt-8 rounded-2xl border border-sand bg-white/80 p-5 sm:p-6">
+          <h2 id="avaliacao-title" className="mb-4 font-display text-3xl text-ink">
+            Avaliação
+          </h2>
+          <ReviewForm key={reviewForm.review?.updatedAt ?? 'new'} form={reviewForm} save={(input) => rateOrder(token, input)} />
         </section>
       )}
 

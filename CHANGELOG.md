@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-14
+
+Needs API 0.7.0.
+
+### Added
+
+- **Order review.** After delivery the buyer rates the order from 1 to 5 stars with an optional comment, on the order page (`/pedido/<token>`) or on the page the review request links to (`/avaliar/<code>`, not indexed). The buyer can change the review later. The review is private: only the store owner sees it in the dashboard.
+
 ## [0.10.0] - 2026-12-14
 
 Needs API 0.6.0 for the banners to come from the dashboard; older APIs keep the fallback below.

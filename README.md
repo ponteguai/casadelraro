@@ -17,7 +17,8 @@ Domínio previsto: **casadelraro.com.br**.
 | `/produto/[id]` | Detalhe do perfume (SEO + JSON-LD gerados no servidor, com cache de 30 s) |
 | `/carrinho` | Carrinho com preço calculado pelo servidor (`quote`) e checkout (entrega ou retirada) |
 | `/pedido` | Abre o último pedido feito neste dispositivo |
-| `/pedido/[token]` | Acompanhamento: status, pagamento, reembolso, envios com rastreio e histórico |
+| `/pedido/[token]` | Acompanhamento: status, pagamento, reembolso, envios com rastreio, avaliação após a entrega e histórico |
+| `/avaliar/[code]` | Avaliação do pedido (1 a 5 estrelas e comentário), aberta pelo link enviado após a entrega |
 
 A integração segue o guia do MCP da Ponteguai (`mcp.ponteguai.com.br`):
 
